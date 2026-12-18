@@ -1,0 +1,53 @@
+{
+  "id": "tbug-2026",
+  "generated_at": "2026-12-18",
+  "language": "zh",
+  "pages": [
+    { "slug": "overview", "title": "项目概览", "file": "overview.md", "section": "这一年" },
+    { "slug": "numbers", "title": "数字", "file": "numbers.md", "section": "这一年" },
+
+    { "slug": "dashboard-overview", "title": "项目概览", "file": "dashboard-overview.md", "section": "Dashboard" },
+    { "slug": "dashboard-start", "title": "快速开始", "file": "dashboard-start.md", "section": "Dashboard" },
+    { "slug": "dashboard-stack", "title": "栈与数字", "file": "dashboard-stack.md", "section": "Dashboard" },
+
+    { "slug": "gateway-overview", "title": "项目概览", "file": "gateway-overview.md", "section": "网关" },
+    { "slug": "gateway-start", "title": "快速开始", "file": "gateway-start.md", "section": "网关" },
+    { "slug": "gateway-stack", "title": "栈与数字", "file": "gateway-stack.md", "section": "网关" },
+
+    { "slug": "zeus-overview", "title": "项目概览", "file": "zeus-overview.md", "section": "zeus" },
+    { "slug": "zeus-start", "title": "快速开始", "file": "zeus-start.md", "section": "zeus" },
+    { "slug": "zeus-stack", "title": "栈与数字", "file": "zeus-stack.md", "section": "zeus" },
+
+    { "slug": "support-overview", "title": "项目概览", "file": "support-overview.md", "section": "客服后台" },
+    { "slug": "support-start", "title": "快速开始", "file": "support-start.md", "section": "客服后台" },
+    { "slug": "support-stack", "title": "栈与数字", "file": "support-stack.md", "section": "客服后台" },
+
+    { "slug": "agent-overview", "title": "项目概览", "file": "agent-overview.md", "section": "Agent Chat" },
+    { "slug": "agent-start", "title": "快速开始", "file": "agent-start.md", "section": "Agent Chat" },
+    { "slug": "agent-stack", "title": "栈与数字", "file": "agent-stack.md", "section": "Agent Chat" },
+
+    { "slug": "mergio-overview", "title": "项目概览", "file": "mergio-overview.md", "section": "Mergio" },
+    { "slug": "mergio-start", "title": "快速开始", "file": "mergio-start.md", "section": "Mergio" },
+    { "slug": "mergio-stack", "title": "栈与数字", "file": "mergio-stack.md", "section": "Mergio" },
+
+    { "slug": "apiruna-overview", "title": "项目概览", "file": "apiruna-overview.md", "section": "ApiRuna" },
+    { "slug": "apiruna-start", "title": "快速开始", "file": "apiruna-start.md", "section": "ApiRuna" },
+    { "slug": "apiruna-stack", "title": "栈与数字", "file": "apiruna-stack.md", "section": "ApiRuna" },
+
+    { "slug": "cms-overview", "title": "项目概览", "file": "cms-overview.md", "section": "文档与 CMS" },
+    { "slug": "cms-start", "title": "快速开始", "file": "cms-start.md", "section": "文档与 CMS" },
+    { "slug": "cms-stack", "title": "栈与数字", "file": "cms-stack.md", "section": "文档与 CMS" },
+
+    { "slug": "mcp-overview", "title": "项目概览", "file": "mcp-overview.md", "section": "MCP" },
+    { "slug": "mcp-start", "title": "快速开始", "file": "mcp-start.md", "section": "MCP" },
+    { "slug": "mcp-stack", "title": "栈与数字", "file": "mcp-stack.md", "section": "MCP" },
+
+    { "slug": "desktop-overview", "title": "项目概览", "file": "desktop-overview.md", "section": "桌面" },
+    { "slug": "desktop-start", "title": "快速开始", "file": "desktop-start.md", "section": "桌面" },
+    { "slug": "desktop-stack", "title": "栈与数字", "file": "desktop-stack.md", "section": "桌面" },
+
+    { "slug": "public-overview", "title": "项目概览", "file": "public-overview.md", "section": "公开仓" },
+    { "slug": "public-start", "title": "快速开始", "file": "public-start.md", "section": "公开仓" },
+    { "slug": "public-stack", "title": "栈与数字", "file": "public-stack.md", "section": "公开仓" }
+  ]
+}

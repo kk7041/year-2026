@@ -1,0 +1,9 @@
+| 仓 | 语言 | commit | PR |
+| --- | --- | ---: | ---: |
+| aicodewith-image-mcp | TypeScript | 23 | 13 |
+| aicodewith-ops-mcp | TypeScript | 12 | 3 |
+| aicodewith-social-mcp | TypeScript | 7 | 6 |
+| kk7041/wecom-agent-mcp | Python | — | — |
+| kk7041/mcp-oauth | 公开元数据 | 1 | 0 |
+| aicodewith-datudou-skill | TypeScript | 3 | 1 |
+| haoyong-skill | Python | 12 | 6 |

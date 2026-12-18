@@ -1,0 +1,8 @@
+Agent 要有手，不能只聊天。
+
+- Worker + Durable Object 会话
+- Studio 生图 / 生视频，参考图合同
+- GitHub MCP OAuth
+- 模型向上兼容网关，不让网关为 Agent 改协议
+
+学到的：没有 prompt 的确认卡会空跑。参考图 URL 要强制注入工具参数，不能只写在用户文本里。
