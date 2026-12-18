@@ -125,6 +125,21 @@ else:
         "GetLogs",
         "zeus_memory",
         "tiny-meadow",
+        "dokploy.mergio.dev",
+        "mac-ssh.tbug.cc",
+        "wecom-mcp.tbug.cc",
+        "harness.tbug.cc",
+        "api.tbug.cc",
+        "BandwagonHost",
+        "KiwiVM",
+        "DGX Spark",
+        "cloudflared",
+        "IdentitiesOnly",
+        "tbug_zeus",
+        "tbug_harness",
+        "grafana.aicodewith.com",
+        "exit-sea",
+        "tb-ug",
     ):
         if needle not in all_md:
             errors.append(f"wiki pages missing {needle!r}")

@@ -19,7 +19,8 @@
 
 - D1 `zeus_memory`：zeus 记忆真源，不是对话库
 - 运营 MCP Worker（Hyperdrive 连只读库）
-- `harness.tbug.cc`、企微隧道、Mac SSH 隧道
+- `harness.tbug.cc`、企微隧道、Mac SSH、Try Omarchy noVNC
+- Zero Trust：Harness Access、Ops MCP Portal、邮箱 OTP
 
 产品 `CLOUDFLARE_*` 管不了这个 zone。记忆脚本认 `TBUG_CLOUDFLARE_*`，两套 token 撞了会拒。
 

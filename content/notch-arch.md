@@ -21,7 +21,7 @@
  刚变红 → 3 秒条，10 分钟冷却
 ```
 
-必须带浏览器 UA，否则 Grafana 403。
+必须带浏览器 UA，否则 Grafana 403。数据源是 `grafana.aicodewith.com` 渠道监控 Prometheus，不是 dashboard 登录态接口。
 
 ## 签名
 

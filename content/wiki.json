@@ -64,6 +64,48 @@
       "section": "基础设施"
     },
     {
+      "slug": "infra-machines",
+      "title": "机器",
+      "file": "infra-machines.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-ssh",
+      "title": "SSH",
+      "file": "infra-ssh.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-tunnel",
+      "title": "隧道",
+      "file": "infra-tunnel.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-mac",
+      "title": "Mac",
+      "file": "infra-mac.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-dokploy",
+      "title": "Dokploy",
+      "file": "infra-dokploy.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-observability",
+      "title": "观测",
+      "file": "infra-observability.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-accounts",
+      "title": "账号",
+      "file": "infra-accounts.md",
+      "section": "基础设施"
+    },
+    {
       "slug": "dashboard-overview",
       "title": "项目概览",
       "file": "dashboard-overview.md",

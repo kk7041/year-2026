@@ -20,6 +20,8 @@ ApiRuna 是另一套 Dokploy 项目：前端 `apiruna-next` 跟 `main` 且 autoD
 
 `/app` 是镜像模板。发版跑 `zeus-release.py deploy`，先把 mcp.json / settings / 白名单写到已有卷上再调 Dokploy。只在面板点重新部署，可写层在新进程起来之前就没了。
 
+项目清单、挂载坑、inotify、Harness 拆登录，见「Dokploy」。机器和钥匙见「机器」「SSH」。
+
 ## 发 Worker
 
 `aicodewith-agent` 过了才交给人。用户明确说合并发版才 GitHub merge + `bash scripts/deploy-api.sh`。没有 cibot 自动审查、自动合 main、自动发 Worker。

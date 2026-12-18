@@ -12,5 +12,7 @@
 | 文件 | R2，公开域 `assets.aicodewith.ai` | 用户上传、MCP 上传、第三方预签名、Agent 文件 |
 | 日志 | 阿里云 SLS 美西 | Worker、网关、dashboard 容器 stdout 三份 LogStore，不要混查 |
 | 个人管家 | 飞书 bot 同容器 + D1 + Postgres | 记忆在 D1，对话在 Postgres，网页是 DeepSeek Harness |
+| 机器 | 生产 Swarm、staging Dokploy、阿姆斯特丹 VPS、Mac、Mini、Spark | SSH 通了先看主机名 |
+| 入口 | Cloudflare 隧道 + Access + Traefik | `tbug.cc` 子域合同，不要混产品域 |
 
-tiny-meadow 那套 Cloudflare 管产品 Worker / R2。`tbug.cc` 是另一套个人账号：D1 记忆、运营 MCP、Harness 域名。不要拿产品 token 碰个人 zone。
+tiny-meadow 那套 Cloudflare 管产品 Worker / R2。`tbug.cc` 是另一套个人账号：D1 记忆、运营 MCP、Harness、企微隧道、Mac SSH。不要拿产品 token 碰个人 zone。
