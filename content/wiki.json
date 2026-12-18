@@ -634,6 +634,18 @@
       "section": "zeus"
     },
     {
+      "slug": "zeus-route",
+      "title": "转发 / 自动路由",
+      "file": "zeus-route.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "zeus-web",
+      "title": "网页壳",
+      "file": "zeus-web.md",
+      "section": "zeus"
+    },
+    {
       "slug": "zeus-turns",
       "title": "对话处理",
       "file": "zeus-turns.md",
@@ -643,6 +655,12 @@
       "slug": "zeus-memory",
       "title": "进化文档",
       "file": "zeus-memory.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "zeus-ops",
+      "title": "运行时",
+      "file": "zeus-ops.md",
       "section": "zeus"
     },
     {

@@ -140,6 +140,12 @@ function enhanceArticle() {
     table.replaceWith(wrap);
     wrap.appendChild(table);
   });
+  articleEl.querySelectorAll("h3").forEach((heading) => {
+    const text = heading.textContent || "";
+    if (/^[A-Za-z0-9_./-]+$/.test(text.trim()) || text.includes("`") || text.includes("/")) {
+      heading.classList.add("wiki-module");
+    }
+  });
   articleEl.querySelectorAll("img").forEach((img) => {
     const src = img.getAttribute("src") || "";
     if (src && !/^(https?:|data:|\/|\.\/)/i.test(src)) {
