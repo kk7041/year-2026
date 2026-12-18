@@ -10,7 +10,7 @@
 
 站点：https://kk7041.github.io/year-2026/
 
-形态参考 [Pi Agent Desktop wiki](https://chasen-liao.github.io/pi-agent-desktop/wiki/#/1-xiang-mu-gai-lan)。
+形态参考 [Pi Agent Desktop wiki](https://chasen-liao.github.io/pi-agent-desktop/wiki/#/1-xiang-mu-gai-lan)。壳层：顶栏搜目录（`/`）、侧栏分组可折叠（sessionStorage）、窄屏抽屉。
 
 ## 本地看
 

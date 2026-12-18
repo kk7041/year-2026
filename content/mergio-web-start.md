@@ -5,3 +5,7 @@
 聊天面要能干活。技能上传、容器技能运行时、Hermes Agent UI、思考过程进推理面板、聊天 Markdown。空状态和骨架屏不是装饰，是人在等 Agent 动手时看到的东西。七月还在加 subagent 和技能市场。那是产品主线，不是控制台的附属页。
 
 不要和 AICodeWith 混部署、混域名、混租户。不要把 `mergio-web` 的预览当成 `aicodewith.dev`。不要把中转站的账本拿来对 Mergio 的订阅。staging 面板在 `dokploy.mergio.dev`，也不是洛杉矶生产。
+
+人跳过 onboarding 去聊天，产品还没有主人。人关掉标签当免费，账本不认。人把中转站的账本拿来对订阅，两边都会觉得产品撒谎。
+
+学到的：onboarding 不是引导动画。断开结算不是优化。staging 看起来像现网，账本不在那。

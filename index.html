@@ -11,16 +11,26 @@
   <link rel="stylesheet" href="./wiki.css" />
 </head>
 <body>
+  <a class="skip-link" href="#wiki-article">跳到正文</a>
   <header class="wiki-header">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="wiki-nav" aria-expanded="false">
+      目录
+    </button>
     <a class="brand" href="#/overview">
       <span><b>TBug</b> 2026 <small>这一年</small></span>
     </a>
+    <label class="wiki-search">
+      <span class="visually-hidden">搜索目录</span>
+      <input id="wiki-search" type="search" placeholder="搜索目录" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <kbd>/</kbd>
+    </label>
     <div class="header-actions">
       <a class="text-link" href="https://github.com/kk7041">kk7041</a>
       <a class="text-link" href="https://github.com/kk7041/year-2026">仓库</a>
     </div>
   </header>
   <div class="wiki-shell">
+    <div class="wiki-backdrop" id="wiki-backdrop" hidden></div>
     <aside class="wiki-sidebar" id="wiki-nav" aria-label="项目目录"></aside>
     <div class="wiki-body">
       <main class="wiki-main">

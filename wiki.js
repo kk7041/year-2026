@@ -1,4 +1,5 @@
 const CONTENT = "content";
+const NAV_STATE_KEY = "wiki-nav-open";
 
 const navEl = document.getElementById("wiki-nav");
 const articleEl = document.getElementById("wiki-article");
@@ -6,9 +7,13 @@ const titleEl = document.getElementById("wiki-page-title");
 const crumbEl = document.getElementById("wiki-crumb");
 const pagerEl = document.getElementById("wiki-pager");
 const statusEl = document.getElementById("wiki-status");
+const searchEl = document.getElementById("wiki-search");
+const navToggle = document.getElementById("nav-toggle");
+const backdropEl = document.getElementById("wiki-backdrop");
 
 let pages = [];
 let lastSlug = "";
+let searchQuery = "";
 
 function parseHash() {
   const raw = decodeURIComponent((location.hash || "").replace(/^#\/?/, ""));
@@ -22,6 +27,24 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function loadNavState() {
+  try {
+    const raw = sessionStorage.getItem(NAV_STATE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveNavState(state) {
+  try {
+    sessionStorage.setItem(NAV_STATE_KEY, JSON.stringify(state));
+  } catch {
+    /* private mode / quota */
+  }
 }
 
 function groupPages() {
@@ -38,16 +61,61 @@ function groupPages() {
   return groups;
 }
 
+function highlightTitle(title, query) {
+  if (!query) return escapeHtml(title);
+  const lower = title.toLowerCase();
+  const needle = query.toLowerCase();
+  const index = lower.indexOf(needle);
+  if (index < 0) return escapeHtml(title);
+  return (
+    escapeHtml(title.slice(0, index)) +
+    `<mark>${escapeHtml(title.slice(index, index + query.length))}</mark>` +
+    escapeHtml(title.slice(index + query.length))
+  );
+}
+
+function isGroupOpen(section, activeSection, query) {
+  if (query || section === activeSection) return true;
+  const state = loadNavState();
+  if (Object.prototype.hasOwnProperty.call(state, section)) return !!state[section];
+  return false;
+}
+
 function renderNav(active) {
-  navEl.innerHTML = groupPages()
+  const query = searchQuery.trim();
+  const activePage = pages.find((item) => item.slug === active);
+  const activeSection = activePage ? activePage.section : "";
+  const groups = groupPages()
     .map((group) => {
+      const matched = query
+        ? group.pages.filter((page) => page.title.toLowerCase().includes(query.toLowerCase()))
+        : group.pages;
+      return { ...group, pages: matched };
+    })
+    .filter((group) => group.pages.length > 0);
+
+  if (!groups.length) {
+    navEl.innerHTML = `<p class="wiki-nav-empty">没有匹配的目录</p>`;
+    return;
+  }
+
+  navEl.innerHTML = groups
+    .map((group) => {
+      const open = isGroupOpen(group.section, activeSection, query);
       const items = group.pages
         .map((page) => {
           const cls = page.slug === active ? " is-active" : "";
-          return `<a class="wiki-link${cls}" href="#/${page.slug}">${escapeHtml(page.title)}</a>`;
+          const current = page.slug === active ? ' aria-current="page"' : "";
+          return `<a class="wiki-link${cls}" href="#/${page.slug}"${current}>${highlightTitle(page.title, query)}</a>`;
         })
         .join("");
-      return `<div class="wiki-group"><p class="wiki-group-title">${escapeHtml(group.section)}</p>${items}</div>`;
+      return `<div class="wiki-group${open ? "" : " is-collapsed"}">
+        <button type="button" class="wiki-group-title" data-group="${escapeHtml(group.section)}" aria-expanded="${open ? "true" : "false"}">
+          <span>${escapeHtml(group.section)}</span>
+          <span class="wiki-group-count">${group.pages.length}</span>
+        </button>
+        <div class="wiki-group-pages">${items}</div>
+      </div>`;
     })
     .join("");
 }
@@ -60,6 +128,42 @@ function renderPager(page) {
     ${prev ? `<a class="wiki-page-nav" href="#/${prev.slug}"><span>上一篇</span><strong>${escapeHtml(prev.title)}</strong></a>` : "<span></span>"}
     ${next ? `<a class="wiki-page-nav wiki-page-nav--next" href="#/${next.slug}"><span>下一篇</span><strong>${escapeHtml(next.title)}</strong></a>` : "<span></span>"}
   `;
+}
+
+function enhanceArticle() {
+  const first = articleEl.querySelector("p");
+  if (first) first.classList.add("wiki-lead");
+  articleEl.querySelectorAll("table").forEach((table) => {
+    if (table.parentElement && table.parentElement.classList.contains("table-wrap")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    table.replaceWith(wrap);
+    wrap.appendChild(table);
+  });
+}
+
+function closeNav() {
+  navEl.classList.remove("is-open");
+  backdropEl.classList.remove("is-visible");
+  backdropEl.hidden = true;
+  if (navToggle) navToggle.setAttribute("aria-expanded", "false");
+  document.body.style.overflow = "";
+}
+
+function openNav() {
+  navEl.classList.add("is-open");
+  backdropEl.hidden = false;
+  backdropEl.classList.add("is-visible");
+  if (navToggle) navToggle.setAttribute("aria-expanded", "true");
+  if (window.matchMedia("(max-width: 860px)").matches) {
+    document.body.style.overflow = "hidden";
+  }
+}
+
+function isTypingTarget(el) {
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
 }
 
 async function loadPage() {
@@ -88,6 +192,7 @@ async function loadPage() {
   const markdown = await response.text();
   const parse = window.marked && (window.marked.parse || window.marked);
   articleEl.innerHTML = parse(markdown);
+  enhanceArticle();
   statusEl.textContent = "";
   hydrateCharts();
   window.scrollTo(0, 0);
@@ -119,6 +224,16 @@ function renderCalendar(days) {
   const root = document.getElementById("calendar");
   if (!root) return;
   root.innerHTML = "";
+  const board = document.createElement("div");
+  board.className = "cal-board";
+  const dows = document.createElement("div");
+  dows.className = "cal-dows";
+  dows.setAttribute("aria-hidden", "true");
+  for (const label of ["日", "一", "二", "三", "四", "五", "六"]) {
+    const span = document.createElement("span");
+    span.textContent = label;
+    dows.appendChild(span);
+  }
   const grid = document.createElement("div");
   grid.className = "calendar";
   grid.setAttribute("role", "img");
@@ -147,7 +262,19 @@ function renderCalendar(days) {
       grid.appendChild(cell);
     }
   }
-  root.appendChild(grid);
+  board.appendChild(dows);
+  board.appendChild(grid);
+  const legend = document.createElement("div");
+  legend.className = "cal-legend";
+  legend.innerHTML = `<span>少</span>
+    <span class="day" data-l="0"></span>
+    <span class="day" data-l="1"></span>
+    <span class="day" data-l="2"></span>
+    <span class="day" data-l="3"></span>
+    <span class="day" data-l="4"></span>
+    <span>多</span>`;
+  root.appendChild(board);
+  root.appendChild(legend);
 }
 
 function renderMonths(months) {
@@ -176,10 +303,12 @@ function renderWeekdays(weekdays) {
   if (!root) return;
   root.innerHTML = "";
   const peak = Math.max(...weekdays.map((d) => d.count));
+  const max = Math.max(peak, 1);
   for (const day of weekdays) {
     const li = document.createElement("li");
     if (day.count === peak) li.className = "peak";
-    li.innerHTML = `<div class="d">${day.label}</div><div class="n">${day.count}</div>`;
+    li.innerHTML = `<div class="d">${day.label}</div><div class="n">${day.count}</div>
+      <span class="wbar" aria-hidden="true"><span class="fill" style="width:${(day.count / max) * 100}%"></span></span>`;
     root.appendChild(li);
   }
 }
@@ -211,7 +340,71 @@ async function hydrateCharts() {
   renderRepos(data.commitsByRepo);
 }
 
+function bindShell() {
+  navEl.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-group]");
+    if (toggle && toggle.tagName === "BUTTON") {
+      event.preventDefault();
+      const section = toggle.dataset.group;
+      const group = toggle.closest(".wiki-group");
+      if (!group) return;
+      const willOpen = group.classList.contains("is-collapsed");
+      const state = loadNavState();
+      state[section] = willOpen;
+      saveNavState(state);
+      group.classList.toggle("is-collapsed", !willOpen);
+      toggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      return;
+    }
+    if (event.target.closest(".wiki-link") && window.matchMedia("(max-width: 860px)").matches) {
+      closeNav();
+    }
+  });
+
+  if (navToggle) {
+    navToggle.addEventListener("click", () => {
+      if (navEl.classList.contains("is-open")) closeNav();
+      else openNav();
+    });
+  }
+  backdropEl.addEventListener("click", closeNav);
+
+  if (searchEl) {
+    searchEl.addEventListener("input", () => {
+      searchQuery = searchEl.value;
+      renderNav(lastSlug || parseHash());
+    });
+    searchEl.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (searchEl.value) {
+          searchEl.value = "";
+          searchQuery = "";
+          renderNav(lastSlug || parseHash());
+        } else {
+          searchEl.blur();
+        }
+      }
+    });
+  }
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+      event.preventDefault();
+      if (searchEl) searchEl.focus();
+      return;
+    }
+    if (event.key === "Escape" && navEl.classList.contains("is-open")) {
+      closeNav();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!window.matchMedia("(max-width: 860px)").matches) closeNav();
+  });
+}
+
 async function boot() {
+  bindShell();
   const response = await fetch(`${CONTENT}/wiki.json`);
   if (!response.ok) {
     articleEl.innerHTML = "<p>无法读取 wiki.json。</p>";

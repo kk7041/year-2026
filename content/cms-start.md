@@ -6,4 +6,6 @@ CMS 是源，不是站。人打开 `cms.aicodewith.ai` 是为了改字，不是�
 
 图不进 Payload media。公开域仍是 `assets.aicodewith.ai`。文档里贴的是 URL，不是 CMS 自己存的文件。SSG 必须限流，否则预渲染随机 500——人会以为文档挂了，其实是 CMS 连接被打满。
 
-学到的：公开页还原交付 React 组件，别拿 Chrome dump 的 innerHTML 当预览。先发 CMS，再发文档站。源没站住，前端再漂亮也是空壳。
+人以为改完立刻上线。其实源先站住，面再烘。先发 CMS，再发文档站。公开页还原交付 React 组件，别拿 Chrome dump 的 innerHTML 当预览。
+
+学到的：源没站住，前端再漂亮也是空壳。连接上限是产品承诺，不是数据库调参。

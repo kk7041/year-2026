@@ -2,4 +2,10 @@
 
 内容只从 Payload 拉。CMS 没发，这个站没有源。locale 只有 zh / en，不要接俄语包——俄语产品在 ApiRuna。图片仍走 `assets.aicodewith.ai`，不进 Payload media。文档里的图挂了，先看公开域，再看 CMS。
 
-SSG 必须限流。预渲染曾经把 CMS 连接打满，随机 500。人以为文档站挂了，其实是源被自己打爆。限流之后，发文档不再跟编辑后台抢。先发 CMS，再发这个站。公开页还原交付 React 组件，别拿 Chrome dump 的 innerHTML 当预览。合 main 不等于文档已烘出来。
+SSG 必须限流。预渲染曾经把 CMS 连接打满，随机 500。人以为文档站挂了，其实是源被自己打爆。限流之后，发文档不再跟编辑后台抢。
+
+先发 CMS，再发这个站。公开页还原交付 React 组件，别拿 Chrome dump 的 innerHTML 当预览。合 main 不等于文档已烘出来。
+
+不要和 `mergio-mintlify` 混写。不要把 CMS 后台当成文档站。人要改字去 CMS。人要看指南来这里。
+
+人以为改了文档立刻上线。源在 CMS，面在这里。人以为 CMS 后台就是文档站。用户看的是这份预渲染。人以为俄语包也能接进来。locale 不是产品。产品是另一张面。

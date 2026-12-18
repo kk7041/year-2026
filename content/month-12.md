@@ -1,13 +1,13 @@
-到 18 日已经 710 次贡献。主仓换成 zeus。产品站仍在收口。
+到 18 日已经 710 次贡献。主仓换成 zeus。产品站仍在收口。峰值在 16 日：121 次。全年最密的几天，不是在堆功能，是在把自动的手收回来，让人点头才走。
 
-zeus / Harness：飞书会话、记忆同步、网页对话不再经 Pi。删掉进程内 cibot。开 Agent PR 不再自动审查、合 main、发 Worker。人说合并才 merge，发 Worker 走 `deploy-api.sh`。
+zeus / Harness：飞书会话、记忆同步、网页对话不再经 Pi。删掉进程内 cibot。开 Agent PR 不再自动审查、合 main、发 Worker。人说合并才 merge，发 Worker 走 `deploy-api.sh`。自动合 main 会把「交出去」和「现网已发」焊死。焊死之后，人问「上了没」，只剩一种错误答案。合 main 仍不等于 Worker 已发。页面上了、cron 没跑、Worker 没发，是三种不同的「没上」。
 
-ApiRuna：11 月 24 日建仓，十二月把俄语站控制台和官网铺开。独立 PG + Redis。合 `main` 就是生产。隐藏 GitHub 登录。视频模板封面用静帧。
+ApiRuna：11 月 24 日建仓，十二月把俄语站控制台和官网铺开。独立 PG + Redis。合 `main` 就是生产。隐藏 GitHub 登录。视频模板封面用静帧。俄语市场要一份自己的产品，不要把 AICodeWith 翻译过去。人以为还在测，账本已经在生产。支付只留加密货币，客服直跳 Telegram。那边的人不会拿 GitHub 当默认身份。
 
-dashboard：`/pelican-test` 模型检测。官方画廊、厂商 Tab、半小时 cron、决策模型不画鹈鹕。Muse Ember 进 `reasoning` tab。顶部广告切 GPT-6.3 Astra。充值文案去掉 Stripe 字样。
+dashboard：`/pelican-test` 模型检测。官方画廊、厂商 Tab、半小时 cron、决策模型不画鹈鹕。人要验证模型，不必先注册。空画廊先看 cron 有没有跑，不要先怪模型画不出。Muse Ember 进 `reasoning` tab。顶部广告切 GPT-6.3 Astra。充值文案去掉 Stripe 字样。人看见的支付名，要是他会用来付款的那一个，不是内部通道名。
 
-网关：Seedream 5.5 按官方人民币像素档。BeatAPI 接 Muse Image / Video 2。Gemini 流式并行工具按槽配对。`beatapi_image` 空 pattern 不要被 `model-add` 写成单元素数组。
+网关：Seedream 5.5 按官方人民币像素档。BeatAPI 接 Muse Image / Video 2。Gemini 流式并行工具按槽配对。`beatapi_image` 空 pattern 不要被 `model-add` 写成单元素数组。空是「先别按名单滤」。写成单元素，名单就变成只剩一个模型。人以为渠道全开，请求却只剩一条窄缝。
 
-客服后台：北京发票、红冲、退款后重开剩余票、大客户充值单必须已支付。运营 MCP 加会话提示词点查。
+客服后台：北京发票、红冲、退款后重开剩余票、大客户充值单必须已支付。票和退必须对上人以为的那一笔，不能对着未支付单开。运营 MCP 加会话提示词点查。排障只读。人丢一句「刚才那句是什么」，点查这一枪，不要全表扫。
 
-个人年终仓 `year-2026` 也是这个月：先拉 authenticated GraphQL，把这一年真正交出去的东西写成一份能读的记录。
+个人年终仓 `year-2026` 也是这个月：先拉 authenticated GraphQL，把这一年真正交出去的东西写成一份能读的记录。不是 1129 条 PR 标题。是人以为发生了什么，和系统实际做成了什么。
