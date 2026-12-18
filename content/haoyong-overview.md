@@ -1,3 +1,11 @@
-浩用相关的 Agent Skill。
+这不是用户产品。人不会打开一个叫浩用的网站。Agent 要伸手碰到浩用，才需要一份说明书。
 
-仓：`aicodewith-team/haoyong-skill`（私有，Python）
+仓：`aicodewith-team/haoyong-skill`（私有）。Python。这一年 12 次 commit、6 个 PR。
+
+它干什么。给 Agent 的 skill。步骤、约束、怎么调公开接口。装进 Agent 的技能目录，不是装进用户控制台。
+
+为什么要写成仓，而不是口头教。Agent 没有记忆里的「你会用浩用」。没有这份说明书，它会把内网地址拼进公开 URL，或者把用户面接口当成后台。八月修过一次：公开接口把 `0.0.0.0` 拼进 URL。那就是没说明书时会犯的错。
+
+模块含义。skill 是手的用法，不是产品面。大土豆同一思路，仓是 `aicodewith-datudou-skill`。用户控制台、客服后台、CRM 都不是这里。
+
+感性逻辑。Agent 要有手。手伸向一个外部系统之前，先读怎么伸。不要让它自己猜。

@@ -6,10 +6,10 @@
 
 ### aicodewith-image-generation
 
-文生图 / 图生图 / 图片编辑。走 `https://api.aicodewith.com`。
+文生图 / 图生图 / 图片编辑。走 AICodeWith 生图接口。
 
 强制确认：模型、比例、数量、质量、分辨率。支持参考图分析、任务轮询、失败重试。常见坑位写在 skill 里：Telegram 回传、IP / Logo 吉祥物、网站横幅。
 
 ## 为什么单独建仓
 
-Havliand / Hermes / 后来的 zeus 都要同一份流程。skill 正文不进产品仓，避免密钥和业务代码混在一起。
+Havliand / Hermes / 后来的 zeus 都要同一份流程。skill 正文不进产品仓，避免密钥和业务代码混在一起。仓里没有真实钥匙。

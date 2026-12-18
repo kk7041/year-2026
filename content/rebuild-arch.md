@@ -14,14 +14,8 @@
 
 ## rebuild 的边界
 
-- 读浏览器本来就会下的资源
-- 交付必须是 `components/*.tsx`
-- Chrome DOM dump 只进 `/tmp` 当证据
-- 「原样 / 别自己写」= 保留 hashed class / 文案 / 动效，不是 `innerHTML` 挂 dump
-- 不做登录、真支付、真生成，除非用户点名
+读浏览器本来就会下的资源。交付必须是 `components/*.tsx`。Chrome DOM dump 只进临时目录当证据。
 
-## 常见截断
+「原样 / 别自己写」= 保留 hashed class、文案、动效，不是 innerHTML 挂 dump。不做登录、真支付、真生成，除非用户点名。
 
-不是「完全没包」，是两层：故意只下有名字的页面 chunk；无 source map。完整对照表在 runtime `l.u`。
-
-Next / Vite / Modern.js / Cloudflare 的包图写在 skill 的 `references/bundle-map.md`。
+常见截断不是「完全没包」，是两层：故意只下有名字的页面 chunk；无 source map。完整对照表在 runtime。Next / Vite / Modern.js / Cloudflare 的包图写在 skill 里。

@@ -1,5 +1,11 @@
-AI 请求真正走的地方。人在页面上设的上限，进这里就要拦。
+AI 请求真正走的地方。人在页面上设的上限，进这里就要拦。页面可以说「已达并发」，网关不拦，那句话就是假的。
 
-仓：`aicodewith-team/proxy_project_rust`（私有）
+仓：`aicodewith-team/proxy_project_rust`（私有）。Rust + axum。Claude / OpenAI / Gemini，渠道路由、限流、计费、fallback、流式转发。账本在生产 PG `claude_code`，限流槽在同机 Redis。
 
-Rust + axum。Claude / OpenAI / Gemini，渠道路由、限流、计费、fallback、流式转发。PG + Redis。金额不用浮点。用户 4xx 和上游账要拆开。
+为什么是 Rust，不是再做一个 Node 中转。热路径上每一毫秒都在过钱。浮点金额、同步阻塞、把上游英文原样丢给用户，都会变成客服工单。这一年 131 次 commit、71 个 PR，补的是「过钱」和「别把上游错误直接甩到脸上」。
+
+它干什么。一把 `sk-acw-` 进来，先鉴权、先并发槽、先黑名单，再进渠道循环。渠道挂了换下一条。缺价拒绝，不要估一个数放人走。用户 4xx 和上游账拆开：人抄错参数，不该被当成渠道欠费。探活成功定义和业务成功一致，否则监控全绿、用户全红。
+
+Agent 永远向上兼容网关。范永鑫：「永远都是 agent 去向上兼容网关层。」不要为某次 400 改网关 4xx 降级。新 `service_type` 过钱清单不能漏——漏了，Studio 能出图，账本不记账。
+
+日志进 SLS `proxy_project`。人丢 `req_`，先点查这份，再看流水。网关自己的并发 429 不写 `channel_request_log`，那不是漏记，是还没进渠道。测上游打 `test_claude_code`，不要写生产。

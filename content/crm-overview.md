@@ -1,3 +1,11 @@
-CRM 工作台。
+运营要跟客户，不能挤在用户控制台里。人充值、开票、看用量，是一回事。销售和运营记跟进，是另一回事。
 
-仓：`aicodewith-team/crm-workbench`（私有，TypeScript）
+仓：`aicodewith-team/crm-workbench`（私有）。TypeScript。这一年 6 次 commit、3 个 PR。
+
+它干什么。运营侧 CRM 工作台。跟客户、记进度、看名单。不是用户控制台，不是客服发券后台，不是财务开票后台。
+
+为什么不放进 dashboard。dashboard 是人碰到的面。CRM 是运营碰到的面。揉在一起，用户会看见不该看见的名单，运营会把发券按钮当成跟进。客服后台 `acw-support-console` 改限额、发体验金。管理后台 `aicodewith_admin` 开票。CRM 只管客户工作台。
+
+模块含义。工作台不是账本。钱仍在网关和生产库。这里不发 Key，不动余额，不封号。
+
+感性逻辑。跟客户是一份工。发卡、发券、开票是另外三份工。四份工共用一个侧栏，人会点错手。

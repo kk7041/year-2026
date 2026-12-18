@@ -1,10 +1,13 @@
-网关这一年补的是「过钱」和「别把上游错误直接丢给用户」。
+网关是账本，不是聊天室。Worker 不过钱。dashboard 不算账。人问「扣了多少」，先来这里。
 
-- 渠道路由和 fallback
-- 缺价拒绝、探活成功定义和业务成功一致
-- sanitize 递归，provider 配错保路径
-- clippy `-D warnings` 进 CI
+鉴权缓存走 Redis `apk:{key_hash}`。TTL 短。改限额、改黑名单不会自己立刻生效。只改表字段、不清缓存，页面已经改了，网关还按旧权限放行。人会以为产品撒谎。`key set-active` 会清缓存。Key 显式锁了渠道或档位时，不读用户级白名单。
 
-账本在生产 PG `claude_code`，限流槽在同机 Redis。测上游打 `test_claude_code`，不要写生产。日志进 SLS `proxy_project`。用户丢 `req_` 先点查这份，再看扣费流水。网关自己的并发 429 不写 `channel_request_log`。全员抓包是独立私有 R2，AES 信封，失败不写本地盘。
+并发槽也在 Redis。挂了，进渠道之前就 429，不写渠道日志。客服去翻 CRL 会扑空。不要把 Redis 当成第二份 Postgres，也不要再配 `UPSTASH` REST——旧方案在另一张网上，超时的时候限流会假活。
 
-学到的：Agent 永远向上兼容网关，不让网关为 Agent 改协议。新 `service_type` 过钱清单不能漏。
+渠道路由是产品承诺。一家上游打满，要换下一家，不能把冷却当用户余额不足。上游 HTTP 402 是渠道欠费，默认换下一渠。403 映射成文案仍不换。TikHub / BeatAPI / Seedream 仍不换、对外 502，那是合同，不是漏。
+
+抓包曾写本地卷。生产根盘打满过一次，网关自己先挂，用户只看见 5xx。后来改成独立私有 R2，对象加密，失败不写本地盘。抓包再坏，也不该把现网一起带走。
+
+data URI 参考图上游不吃。网关先解到公开 R2 `api_inline/`，换成 HTTPS 再打。这是产品口径：页面必须能贴图，上游必须吃 URL。
+
+学到的：sanitize 要递归，provider 配错要保路径。clippy `-D warnings` 进 CI，不是洁癖，是热路径上的警告会变成钱。金额不用浮点。

@@ -1,6 +1,12 @@
+数字不大。大的是它不是给人用的。
+
 | | |
 | --- | --- |
 | 仓 | `aicodewith-team/haoyong-skill` |
+| 可见 | 私有 |
 | 语言 | Python |
+| 模块 | Agent skill。让 Agent 够到浩用 |
 | 2026 commit | 12 |
 | 2026 PR | 6 |
+
+同类仓：`aicodewith-datudou-skill`。都不是用户控制台。不要把 skill 写进 dashboard 侧栏。
