@@ -4,6 +4,7 @@
 
 - 团队仓：一栏一个仓库。二级是「项目概览」「快速开始」「栈与数字」。
 - 个人仓：同样从「项目概览」起，再加一页「架构」。
+- 产品：UI、UX、产品逻辑、目录。参数读库，不写死 TypeScript。
 - 基础设施：Cloudflare、R2、Worker、SLS、Dokploy、机器、SSH、隧道、Mac、数据库、Redis。不写密钥和内网地址。
 
 站点：https://kk7041.github.io/year-2026/

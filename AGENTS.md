@@ -10,3 +10,4 @@ TBug 个人 2026 年终页。静态站，数据烘焙在 `data.json`。
 - 导航在 `content/wiki.json`，正文在 `content/*.md`。改完跑 `python3 check.py`。
 - `check.py` 会核对每个团队仓和每个 `kk7041/*` 仓名都出现在正文里。
 - 「基础设施」栏写 Cloudflare / R2 / Worker / SLS / Dokploy / 机器 / SSH / 隧道 / Mac / 数据库 / Redis。只写职责和数据流，不写账号 ID、token、内网 IP、连接串、私钥、聊天 ID。
+- 「产品」栏写 UI / UX / 产品逻辑 / 目录 / 人碰到的面。规则来自用户原话和 evolution，不编审美。参数读 `ai_models`，Agent 向上兼容网关。不写密钥、订单号、聊天 ID。

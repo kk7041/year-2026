@@ -148,6 +148,19 @@ else:
         "yongxing",
         "apk:{key_hash}",
         "UPSTASH",
+        "DialogShell",
+        "billing-portal",
+        "#27272a",
+        "catalog_tabs",
+        "image_studio",
+        "video_studio",
+        "永远都是 agent",
+        "第一个版本就不能硬编码",
+        "invoiceSelected",
+        "spend_rebate_progress_cny",
+        "pelicanChatModels",
+        "能力市场",
+        "<<studio_refs>>",
     ):
         if needle not in all_md:
             errors.append(f"wiki pages missing {needle!r}")

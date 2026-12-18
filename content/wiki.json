@@ -16,6 +16,36 @@
       "section": "这一年"
     },
     {
+      "slug": "product-overview",
+      "title": "项目概览",
+      "file": "product-overview.md",
+      "section": "产品"
+    },
+    {
+      "slug": "product-ux",
+      "title": "UI 与 UX",
+      "file": "product-ux.md",
+      "section": "产品"
+    },
+    {
+      "slug": "product-logic",
+      "title": "产品逻辑",
+      "file": "product-logic.md",
+      "section": "产品"
+    },
+    {
+      "slug": "product-catalog",
+      "title": "目录",
+      "file": "product-catalog.md",
+      "section": "产品"
+    },
+    {
+      "slug": "product-surfaces",
+      "title": "人碰到的面",
+      "file": "product-surfaces.md",
+      "section": "产品"
+    },
+    {
       "slug": "infra-overview",
       "title": "项目概览",
       "file": "infra-overview.md",
