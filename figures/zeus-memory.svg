@@ -1,0 +1,52 @@
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="zeus-memory-title zeus-memory-desc">
+      <title id="zeus-memory-title">记忆是索引，教训是规则</title>
+      <desc id="zeus-memory-desc">系统提示只放 MEMORY.md 短索引和 evolution.md 末尾。正文在 topics。真源是 D1 zeus_memory。对话在 Postgres，不进记忆。Git 不能再当真源。</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.9" fill="rgba(39,39,42,0.08)"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="#f4efe6"/>
+      <rect width="100%" height="100%" fill="url(#dots)" opacity="0.45"/>
+
+      <text x="48" y="64" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.14em">PROMPT</text>
+      <line x1="72" y1="76" x2="72" y2="420" stroke="rgba(39,39,42,0.30)" stroke-width="1"/>
+      <polygon points="68,76 76,76 72,68" fill="#5c6170"/>
+      <text x="48" y="440" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.14em">DISK</text>
+
+      <rect x="120" y="72" width="820" height="64" rx="0" fill="#fffdf8" stroke="rgba(39,39,42,0.12)" stroke-width="1"/>
+      <text x="144" y="96" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.12em">L5</text>
+      <text x="200" y="100" fill="#27272a" font-size="15" font-weight="600" font-family="system-ui, sans-serif">会话提示</text>
+      <text x="920" y="100" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="end">只带索引 + 近期教训末尾</text>
+      <text x="200" y="120" fill="#5c6170" font-size="10" font-family="ui-monospace, monospace">buildMemoryPromptSection · 不要整本 read</text>
+
+      <rect x="120" y="136" width="820" height="64" rx="0" fill="#f4efe6" stroke="rgba(39,39,42,0.12)" stroke-width="1"/>
+      <text x="144" y="160" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.12em">L4</text>
+      <text x="200" y="164" fill="#27272a" font-size="15" font-weight="600" font-family="system-ui, sans-serif">MEMORY.md</text>
+      <text x="920" y="164" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="end">短索引，一行一个 topic</text>
+      <text x="200" y="184" fill="#5c6170" font-size="10" font-family="ui-monospace, monospace">超了会被收成索引，原文进 legacy-memory</text>
+
+      <rect x="120" y="200" width="820" height="64" rx="0" fill="#fffdf8" stroke="rgba(39,39,42,0.12)" stroke-width="1"/>
+      <text x="144" y="224" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.12em">L3</text>
+      <text x="200" y="228" fill="#27272a" font-size="15" font-weight="600" font-family="system-ui, sans-serif">topics/*.md</text>
+      <text x="920" y="228" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="end">正文。命中哪行读哪份</text>
+      <text x="200" y="248" fill="#5c6170" font-size="10" font-family="ui-monospace, monospace">写记忆改 topic，索引只改那一行</text>
+
+      <rect x="120" y="264" width="820" height="64" rx="0" fill="#f3d7cc" stroke="#bf4520" stroke-width="1.4"/>
+      <text x="144" y="288" fill="#bf4520" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.12em">L2</text>
+      <text x="200" y="292" fill="#27272a" font-size="15" font-weight="600" font-family="system-ui, sans-serif">evolution.md</text>
+      <text x="920" y="292" fill="#27272a" font-size="10" font-family="system-ui, sans-serif" text-anchor="end">可执行规则，一条</text>
+      <text x="200" y="312" fill="#5c6170" font-size="10" font-family="ui-monospace, monospace">超长裁到 archive。会话只带末尾</text>
+
+      <rect x="120" y="328" width="820" height="64" rx="0" fill="#fffdf8" stroke="rgba(39,39,42,0.12)" stroke-width="1"/>
+      <text x="144" y="352" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.12em">L1</text>
+      <text x="200" y="356" fill="#27272a" font-size="15" font-weight="600" font-family="system-ui, sans-serif">D1 zeus_memory</text>
+      <text x="920" y="356" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="end">真源。本地只是副本</text>
+      <text x="200" y="376" fill="#5c6170" font-size="10" font-family="ui-monospace, monospace">没人在跑且不脏才 pull，计数归零才 push</text>
+
+      <rect x="120" y="392" width="820" height="64" rx="0" fill="#f4efe6" stroke="rgba(39,39,42,0.12)" stroke-width="1"/>
+      <text x="144" y="416" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" letter-spacing="0.12em">L0</text>
+      <text x="200" y="420" fill="#27272a" font-size="15" font-weight="600" font-family="system-ui, sans-serif">不要进的地方</text>
+      <text x="920" y="420" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="end">git · 对话库 · 生产钥匙</text>
+      <text x="200" y="440" fill="#5c6170" font-size="10" font-family="ui-monospace, monospace">对话在 zeus_sessions。发版不再擦教训</text>
+    </svg>

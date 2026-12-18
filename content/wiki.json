@@ -634,6 +634,18 @@
       "section": "zeus"
     },
     {
+      "slug": "zeus-turns",
+      "title": "对话处理",
+      "file": "zeus-turns.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "zeus-memory",
+      "title": "进化文档",
+      "file": "zeus-memory.md",
+      "section": "zeus"
+    },
+    {
       "slug": "zeus-stack",
       "title": "栈与数字",
       "file": "zeus-stack.md",

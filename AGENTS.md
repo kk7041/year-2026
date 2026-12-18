@@ -15,3 +15,4 @@ TBug 个人 2026 年终页。静态站，数据烘焙在 `data.json`。
 - 「这一年」在数字后面写时间线：三月之后每个月那批 GitHub 更新是为了啥。标题来自 authenticated GraphQL PR，写成主题，不堆 SHA，不贴密钥。
 - 快速开始和月报不要写成清单或仓名片。开始页用已有事实写「人以为发生了什么」；月报先写那个月为什么存在，再写仓里发生的事。不要发明新产品事实，也不要写「不是 Wrapped」。
 - HappyMoMo 桌面要写成「人已经坐在电脑前」。脸 / 手 / 绳子三份仓，旅程图和架构图用 zeus-diagrams 出，SVG 放 `figures/`，正文用图不要只剩小标题清单。
+- zeus 不能只讲故事。架构写三种入口和两套循环；对话处理写 receive / chat gate / latest-wins / 气泡 / `zeus_sessions`；进化文档写 MEMORY 索引、topics 正文、evolution 规则、D1 锁。图走 zeus-diagrams，SVG 进 `figures/`。不写密钥、聊天 ID、库连接串。

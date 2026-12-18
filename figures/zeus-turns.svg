@@ -1,0 +1,72 @@
+<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="zeus-turns-title zeus-turns-desc">
+      <title id="zeus-turns-title">飞书一轮：latest-wins</title>
+      <desc id="zeus-turns-desc">飞书消息经 receive 去重、白名单和话题解析，chat gate 打开同一会话，LatestTurnQueue 打断旧回合，Pi session.prompt 包一层 D1 记忆锁，状态气泡和答案气泡分开，jsonl 热缓存再同步进 Postgres。</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5c6170"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f4efe6"/>
+
+      <rect x="40" y="24" width="136" height="40" rx="6" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+      <text x="108" y="48" fill="#27272a" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">飞书</text>
+      <line x1="108" y1="64" x2="108" y2="500" stroke="rgba(39,39,42,0.18)" stroke-width="1" stroke-dasharray="3,4"/>
+
+      <rect x="232" y="24" width="136" height="40" rx="6" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+      <text x="300" y="48" fill="#27272a" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">receive</text>
+      <line x1="300" y1="64" x2="300" y2="500" stroke="rgba(39,39,42,0.18)" stroke-width="1" stroke-dasharray="3,4"/>
+
+      <rect x="424" y="24" width="136" height="40" rx="6" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+      <text x="492" y="48" fill="#27272a" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">队列</text>
+      <line x1="492" y1="64" x2="492" y2="500" stroke="rgba(39,39,42,0.18)" stroke-width="1" stroke-dasharray="3,4"/>
+
+      <rect x="616" y="24" width="136" height="40" rx="6" fill="#f3d7cc" stroke="#bf4520" stroke-width="1.2"/>
+      <text x="684" y="48" fill="#27272a" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">session</text>
+      <line x1="684" y1="64" x2="684" y2="500" stroke="rgba(39,39,42,0.18)" stroke-width="1" stroke-dasharray="3,4"/>
+
+      <rect x="808" y="24" width="152" height="40" rx="6" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+      <text x="884" y="48" fill="#27272a" font-size="12" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">真源</text>
+      <line x1="884" y1="64" x2="884" y2="500" stroke="rgba(39,39,42,0.18)" stroke-width="1" stroke-dasharray="3,4"/>
+
+      <line x1="108" y1="96" x2="300" y2="96" stroke="#5c6170" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="156" y="84" width="96" height="14" rx="2" fill="#f4efe6"/>
+      <text x="204" y="95" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">@ 或话题</text>
+
+      <line x1="300" y1="132" x2="492" y2="132" stroke="#5c6170" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="336" y="120" width="120" height="14" rx="2" fill="#f4efe6"/>
+      <text x="396" y="131" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">gate + 打开会话</text>
+
+      <rect x="268" y="156" width="448" height="88" rx="4" fill="rgba(39,39,42,0.02)" stroke="rgba(39,39,42,0.22)" stroke-width="1"/>
+      <rect x="268" y="156" width="40" height="16" rx="2" fill="#f4efe6" stroke="rgba(39,39,42,0.22)" stroke-width="1"/>
+      <text x="288" y="168" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">OPT</text>
+      <text x="320" y="184" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace">[已有回合在跑]</text>
+      <line x1="492" y1="208" x2="684" y2="208" stroke="#5c6170" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="532" y="196" width="88" height="14" rx="2" fill="#f4efe6"/>
+      <text x="576" y="207" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">abort 旧 turn</text>
+
+      <line x1="492" y1="268" x2="684" y2="268" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <rect x="524" y="256" width="128" height="14" rx="2" fill="#f4efe6"/>
+      <text x="588" y="267" fill="#bf4520" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">prompt + D1 锁</text>
+
+      <line x1="684" y1="312" x2="884" y2="312" stroke="#5c6170" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <rect x="732" y="300" width="104" height="14" rx="2" fill="#f4efe6"/>
+      <text x="784" y="311" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">jsonl 热缓存</text>
+
+      <line x1="684" y1="356" x2="108" y2="356" stroke="#5c6170" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <rect x="336" y="344" width="120" height="14" rx="2" fill="#f4efe6"/>
+      <text x="396" y="355" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">状态气泡 · 还在跑</text>
+
+      <line x1="684" y1="408" x2="108" y2="408" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <rect x="336" y="396" width="120" height="14" rx="2" fill="#f4efe6"/>
+      <text x="396" y="407" fill="#bf4520" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">答案回原帖下面</text>
+
+      <line x1="684" y1="456" x2="884" y2="456" stroke="#5c6170" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <rect x="724" y="444" width="120" height="14" rx="2" fill="#f4efe6"/>
+      <text x="784" y="455" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle">trailing → PG</text>
+
+      <line x1="40" y1="516" x2="960" y2="516" stroke="rgba(39,39,42,0.12)" stroke-width="1"/>
+      <line x1="56" y1="536" x2="96" y2="536" stroke="#bf4520" stroke-width="1.5"/>
+      <text x="108" y="540" fill="#5c6170" font-size="8" font-family="system-ui, sans-serif">最新一条才进模型</text>
+      <line x1="280" y1="536" x2="320" y2="536" stroke="#5c6170" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="332" y="540" fill="#5c6170" font-size="8" font-family="system-ui, sans-serif">状态气泡不是答案</text>
+      <text x="560" y="540" fill="#5c6170" font-size="8" font-family="system-ui, sans-serif">整句「停」只停，不跑模型</text>
+    </svg>
