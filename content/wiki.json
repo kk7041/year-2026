@@ -3,51 +3,629 @@
   "generated_at": "2026-12-18",
   "language": "zh",
   "pages": [
-    { "slug": "overview", "title": "项目概览", "file": "overview.md", "section": "这一年" },
-    { "slug": "numbers", "title": "数字", "file": "numbers.md", "section": "这一年" },
-
-    { "slug": "dashboard-overview", "title": "项目概览", "file": "dashboard-overview.md", "section": "Dashboard" },
-    { "slug": "dashboard-start", "title": "快速开始", "file": "dashboard-start.md", "section": "Dashboard" },
-    { "slug": "dashboard-stack", "title": "栈与数字", "file": "dashboard-stack.md", "section": "Dashboard" },
-
-    { "slug": "gateway-overview", "title": "项目概览", "file": "gateway-overview.md", "section": "网关" },
-    { "slug": "gateway-start", "title": "快速开始", "file": "gateway-start.md", "section": "网关" },
-    { "slug": "gateway-stack", "title": "栈与数字", "file": "gateway-stack.md", "section": "网关" },
-
-    { "slug": "zeus-overview", "title": "项目概览", "file": "zeus-overview.md", "section": "zeus" },
-    { "slug": "zeus-start", "title": "快速开始", "file": "zeus-start.md", "section": "zeus" },
-    { "slug": "zeus-stack", "title": "栈与数字", "file": "zeus-stack.md", "section": "zeus" },
-
-    { "slug": "support-overview", "title": "项目概览", "file": "support-overview.md", "section": "客服后台" },
-    { "slug": "support-start", "title": "快速开始", "file": "support-start.md", "section": "客服后台" },
-    { "slug": "support-stack", "title": "栈与数字", "file": "support-stack.md", "section": "客服后台" },
-
-    { "slug": "agent-overview", "title": "项目概览", "file": "agent-overview.md", "section": "Agent Chat" },
-    { "slug": "agent-start", "title": "快速开始", "file": "agent-start.md", "section": "Agent Chat" },
-    { "slug": "agent-stack", "title": "栈与数字", "file": "agent-stack.md", "section": "Agent Chat" },
-
-    { "slug": "mergio-overview", "title": "项目概览", "file": "mergio-overview.md", "section": "Mergio" },
-    { "slug": "mergio-start", "title": "快速开始", "file": "mergio-start.md", "section": "Mergio" },
-    { "slug": "mergio-stack", "title": "栈与数字", "file": "mergio-stack.md", "section": "Mergio" },
-
-    { "slug": "apiruna-overview", "title": "项目概览", "file": "apiruna-overview.md", "section": "ApiRuna" },
-    { "slug": "apiruna-start", "title": "快速开始", "file": "apiruna-start.md", "section": "ApiRuna" },
-    { "slug": "apiruna-stack", "title": "栈与数字", "file": "apiruna-stack.md", "section": "ApiRuna" },
-
-    { "slug": "cms-overview", "title": "项目概览", "file": "cms-overview.md", "section": "文档与 CMS" },
-    { "slug": "cms-start", "title": "快速开始", "file": "cms-start.md", "section": "文档与 CMS" },
-    { "slug": "cms-stack", "title": "栈与数字", "file": "cms-stack.md", "section": "文档与 CMS" },
-
-    { "slug": "mcp-overview", "title": "项目概览", "file": "mcp-overview.md", "section": "MCP" },
-    { "slug": "mcp-start", "title": "快速开始", "file": "mcp-start.md", "section": "MCP" },
-    { "slug": "mcp-stack", "title": "栈与数字", "file": "mcp-stack.md", "section": "MCP" },
-
-    { "slug": "desktop-overview", "title": "项目概览", "file": "desktop-overview.md", "section": "桌面" },
-    { "slug": "desktop-start", "title": "快速开始", "file": "desktop-start.md", "section": "桌面" },
-    { "slug": "desktop-stack", "title": "栈与数字", "file": "desktop-stack.md", "section": "桌面" },
-
-    { "slug": "public-overview", "title": "项目概览", "file": "public-overview.md", "section": "公开仓" },
-    { "slug": "public-start", "title": "快速开始", "file": "public-start.md", "section": "公开仓" },
-    { "slug": "public-stack", "title": "栈与数字", "file": "public-stack.md", "section": "公开仓" }
+    {
+      "slug": "overview",
+      "title": "项目概览",
+      "file": "overview.md",
+      "section": "这一年"
+    },
+    {
+      "slug": "numbers",
+      "title": "数字",
+      "file": "numbers.md",
+      "section": "这一年"
+    },
+    {
+      "slug": "dashboard-overview",
+      "title": "项目概览",
+      "file": "dashboard-overview.md",
+      "section": "Dashboard"
+    },
+    {
+      "slug": "dashboard-start",
+      "title": "快速开始",
+      "file": "dashboard-start.md",
+      "section": "Dashboard"
+    },
+    {
+      "slug": "dashboard-stack",
+      "title": "栈与数字",
+      "file": "dashboard-stack.md",
+      "section": "Dashboard"
+    },
+    {
+      "slug": "gateway-overview",
+      "title": "项目概览",
+      "file": "gateway-overview.md",
+      "section": "网关"
+    },
+    {
+      "slug": "gateway-start",
+      "title": "快速开始",
+      "file": "gateway-start.md",
+      "section": "网关"
+    },
+    {
+      "slug": "gateway-stack",
+      "title": "栈与数字",
+      "file": "gateway-stack.md",
+      "section": "网关"
+    },
+    {
+      "slug": "support-overview",
+      "title": "项目概览",
+      "file": "support-overview.md",
+      "section": "客服后台"
+    },
+    {
+      "slug": "support-start",
+      "title": "快速开始",
+      "file": "support-start.md",
+      "section": "客服后台"
+    },
+    {
+      "slug": "support-stack",
+      "title": "栈与数字",
+      "file": "support-stack.md",
+      "section": "客服后台"
+    },
+    {
+      "slug": "agent-overview",
+      "title": "项目概览",
+      "file": "agent-overview.md",
+      "section": "Agent Chat"
+    },
+    {
+      "slug": "agent-start",
+      "title": "快速开始",
+      "file": "agent-start.md",
+      "section": "Agent Chat"
+    },
+    {
+      "slug": "agent-stack",
+      "title": "栈与数字",
+      "file": "agent-stack.md",
+      "section": "Agent Chat"
+    },
+    {
+      "slug": "apiruna-overview",
+      "title": "项目概览",
+      "file": "apiruna-overview.md",
+      "section": "ApiRuna"
+    },
+    {
+      "slug": "apiruna-start",
+      "title": "快速开始",
+      "file": "apiruna-start.md",
+      "section": "ApiRuna"
+    },
+    {
+      "slug": "apiruna-stack",
+      "title": "栈与数字",
+      "file": "apiruna-stack.md",
+      "section": "ApiRuna"
+    },
+    {
+      "slug": "cms-overview",
+      "title": "项目概览",
+      "file": "cms-overview.md",
+      "section": "CMS"
+    },
+    {
+      "slug": "cms-start",
+      "title": "快速开始",
+      "file": "cms-start.md",
+      "section": "CMS"
+    },
+    {
+      "slug": "cms-stack",
+      "title": "栈与数字",
+      "file": "cms-stack.md",
+      "section": "CMS"
+    },
+    {
+      "slug": "docs-studio-overview",
+      "title": "项目概览",
+      "file": "docs-studio-overview.md",
+      "section": "文档站"
+    },
+    {
+      "slug": "docs-studio-start",
+      "title": "快速开始",
+      "file": "docs-studio-start.md",
+      "section": "文档站"
+    },
+    {
+      "slug": "docs-studio-stack",
+      "title": "栈与数字",
+      "file": "docs-studio-stack.md",
+      "section": "文档站"
+    },
+    {
+      "slug": "admin-overview",
+      "title": "项目概览",
+      "file": "admin-overview.md",
+      "section": "管理后台"
+    },
+    {
+      "slug": "admin-start",
+      "title": "快速开始",
+      "file": "admin-start.md",
+      "section": "管理后台"
+    },
+    {
+      "slug": "admin-stack",
+      "title": "栈与数字",
+      "file": "admin-stack.md",
+      "section": "管理后台"
+    },
+    {
+      "slug": "mergio-web-overview",
+      "title": "项目概览",
+      "file": "mergio-web-overview.md",
+      "section": "Mergio Web"
+    },
+    {
+      "slug": "mergio-web-start",
+      "title": "快速开始",
+      "file": "mergio-web-start.md",
+      "section": "Mergio Web"
+    },
+    {
+      "slug": "mergio-web-stack",
+      "title": "栈与数字",
+      "file": "mergio-web-stack.md",
+      "section": "Mergio Web"
+    },
+    {
+      "slug": "mergio-api-overview",
+      "title": "项目概览",
+      "file": "mergio-api-overview.md",
+      "section": "Mergio API"
+    },
+    {
+      "slug": "mergio-api-start",
+      "title": "快速开始",
+      "file": "mergio-api-start.md",
+      "section": "Mergio API"
+    },
+    {
+      "slug": "mergio-api-stack",
+      "title": "栈与数字",
+      "file": "mergio-api-stack.md",
+      "section": "Mergio API"
+    },
+    {
+      "slug": "mergio-mintlify-overview",
+      "title": "项目概览",
+      "file": "mergio-mintlify-overview.md",
+      "section": "Mergio 文档"
+    },
+    {
+      "slug": "mergio-mintlify-start",
+      "title": "快速开始",
+      "file": "mergio-mintlify-start.md",
+      "section": "Mergio 文档"
+    },
+    {
+      "slug": "mergio-mintlify-stack",
+      "title": "栈与数字",
+      "file": "mergio-mintlify-stack.md",
+      "section": "Mergio 文档"
+    },
+    {
+      "slug": "image-mcp-overview",
+      "title": "项目概览",
+      "file": "image-mcp-overview.md",
+      "section": "生图 MCP"
+    },
+    {
+      "slug": "image-mcp-start",
+      "title": "快速开始",
+      "file": "image-mcp-start.md",
+      "section": "生图 MCP"
+    },
+    {
+      "slug": "image-mcp-stack",
+      "title": "栈与数字",
+      "file": "image-mcp-stack.md",
+      "section": "生图 MCP"
+    },
+    {
+      "slug": "social-mcp-overview",
+      "title": "项目概览",
+      "file": "social-mcp-overview.md",
+      "section": "社媒 MCP"
+    },
+    {
+      "slug": "social-mcp-start",
+      "title": "快速开始",
+      "file": "social-mcp-start.md",
+      "section": "社媒 MCP"
+    },
+    {
+      "slug": "social-mcp-stack",
+      "title": "栈与数字",
+      "file": "social-mcp-stack.md",
+      "section": "社媒 MCP"
+    },
+    {
+      "slug": "ops-mcp-overview",
+      "title": "项目概览",
+      "file": "ops-mcp-overview.md",
+      "section": "运营 MCP"
+    },
+    {
+      "slug": "ops-mcp-start",
+      "title": "快速开始",
+      "file": "ops-mcp-start.md",
+      "section": "运营 MCP"
+    },
+    {
+      "slug": "ops-mcp-stack",
+      "title": "栈与数字",
+      "file": "ops-mcp-stack.md",
+      "section": "运营 MCP"
+    },
+    {
+      "slug": "model-icon-overview",
+      "title": "项目概览",
+      "file": "model-icon-overview.md",
+      "section": "模型图标"
+    },
+    {
+      "slug": "model-icon-start",
+      "title": "快速开始",
+      "file": "model-icon-start.md",
+      "section": "模型图标"
+    },
+    {
+      "slug": "model-icon-stack",
+      "title": "栈与数字",
+      "file": "model-icon-stack.md",
+      "section": "模型图标"
+    },
+    {
+      "slug": "happymomo-v2-overview",
+      "title": "项目概览",
+      "file": "happymomo-v2-overview.md",
+      "section": "HappyMoMo v2"
+    },
+    {
+      "slug": "happymomo-v2-start",
+      "title": "快速开始",
+      "file": "happymomo-v2-start.md",
+      "section": "HappyMoMo v2"
+    },
+    {
+      "slug": "happymomo-v2-stack",
+      "title": "栈与数字",
+      "file": "happymomo-v2-stack.md",
+      "section": "HappyMoMo v2"
+    },
+    {
+      "slug": "happymomo-electron-overview",
+      "title": "项目概览",
+      "file": "happymomo-electron-overview.md",
+      "section": "HappyMoMo Electron"
+    },
+    {
+      "slug": "happymomo-electron-start",
+      "title": "快速开始",
+      "file": "happymomo-electron-start.md",
+      "section": "HappyMoMo Electron"
+    },
+    {
+      "slug": "happymomo-electron-stack",
+      "title": "栈与数字",
+      "file": "happymomo-electron-stack.md",
+      "section": "HappyMoMo Electron"
+    },
+    {
+      "slug": "happymomo-oss-overview",
+      "title": "项目概览",
+      "file": "happymomo-oss-overview.md",
+      "section": "HappyMoMo OSS"
+    },
+    {
+      "slug": "happymomo-oss-start",
+      "title": "快速开始",
+      "file": "happymomo-oss-start.md",
+      "section": "HappyMoMo OSS"
+    },
+    {
+      "slug": "happymomo-oss-stack",
+      "title": "栈与数字",
+      "file": "happymomo-oss-stack.md",
+      "section": "HappyMoMo OSS"
+    },
+    {
+      "slug": "haoyong-overview",
+      "title": "项目概览",
+      "file": "haoyong-overview.md",
+      "section": "浩用 Skill"
+    },
+    {
+      "slug": "haoyong-start",
+      "title": "快速开始",
+      "file": "haoyong-start.md",
+      "section": "浩用 Skill"
+    },
+    {
+      "slug": "haoyong-stack",
+      "title": "栈与数字",
+      "file": "haoyong-stack.md",
+      "section": "浩用 Skill"
+    },
+    {
+      "slug": "datudou-overview",
+      "title": "项目概览",
+      "file": "datudou-overview.md",
+      "section": "大土豆 Skill"
+    },
+    {
+      "slug": "datudou-start",
+      "title": "快速开始",
+      "file": "datudou-start.md",
+      "section": "大土豆 Skill"
+    },
+    {
+      "slug": "datudou-stack",
+      "title": "栈与数字",
+      "file": "datudou-stack.md",
+      "section": "大土豆 Skill"
+    },
+    {
+      "slug": "crm-overview",
+      "title": "项目概览",
+      "file": "crm-overview.md",
+      "section": "CRM"
+    },
+    {
+      "slug": "crm-start",
+      "title": "快速开始",
+      "file": "crm-start.md",
+      "section": "CRM"
+    },
+    {
+      "slug": "crm-stack",
+      "title": "栈与数字",
+      "file": "crm-stack.md",
+      "section": "CRM"
+    },
+    {
+      "slug": "legacy-agent-overview",
+      "title": "项目概览",
+      "file": "legacy-agent-overview.md",
+      "section": "旧 Agent"
+    },
+    {
+      "slug": "legacy-agent-start",
+      "title": "快速开始",
+      "file": "legacy-agent-start.md",
+      "section": "旧 Agent"
+    },
+    {
+      "slug": "legacy-agent-stack",
+      "title": "栈与数字",
+      "file": "legacy-agent-stack.md",
+      "section": "旧 Agent"
+    },
+    {
+      "slug": "zeus-overview",
+      "title": "项目概览",
+      "file": "zeus-overview.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "zeus-start",
+      "title": "快速开始",
+      "file": "zeus-start.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "zeus-arch",
+      "title": "架构",
+      "file": "zeus-arch.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "zeus-stack",
+      "title": "栈与数字",
+      "file": "zeus-stack.md",
+      "section": "zeus"
+    },
+    {
+      "slug": "havliand-overview",
+      "title": "项目概览",
+      "file": "havliand-overview.md",
+      "section": "Havliand"
+    },
+    {
+      "slug": "havliand-start",
+      "title": "快速开始",
+      "file": "havliand-start.md",
+      "section": "Havliand"
+    },
+    {
+      "slug": "havliand-arch",
+      "title": "架构",
+      "file": "havliand-arch.md",
+      "section": "Havliand"
+    },
+    {
+      "slug": "havliand-stack",
+      "title": "栈与数字",
+      "file": "havliand-stack.md",
+      "section": "Havliand"
+    },
+    {
+      "slug": "admin-agent-overview",
+      "title": "项目概览",
+      "file": "admin-agent-overview.md",
+      "section": "Admin Agent"
+    },
+    {
+      "slug": "admin-agent-start",
+      "title": "快速开始",
+      "file": "admin-agent-start.md",
+      "section": "Admin Agent"
+    },
+    {
+      "slug": "admin-agent-arch",
+      "title": "架构",
+      "file": "admin-agent-arch.md",
+      "section": "Admin Agent"
+    },
+    {
+      "slug": "admin-agent-stack",
+      "title": "栈与数字",
+      "file": "admin-agent-stack.md",
+      "section": "Admin Agent"
+    },
+    {
+      "slug": "notch-overview",
+      "title": "项目概览",
+      "file": "notch-overview.md",
+      "section": "acw-notch"
+    },
+    {
+      "slug": "notch-start",
+      "title": "快速开始",
+      "file": "notch-start.md",
+      "section": "acw-notch"
+    },
+    {
+      "slug": "notch-arch",
+      "title": "架构",
+      "file": "notch-arch.md",
+      "section": "acw-notch"
+    },
+    {
+      "slug": "notch-stack",
+      "title": "栈与数字",
+      "file": "notch-stack.md",
+      "section": "acw-notch"
+    },
+    {
+      "slug": "zeus-crypto-overview",
+      "title": "项目概览",
+      "file": "zeus-crypto-overview.md",
+      "section": "zeus_crypto"
+    },
+    {
+      "slug": "zeus-crypto-start",
+      "title": "快速开始",
+      "file": "zeus-crypto-start.md",
+      "section": "zeus_crypto"
+    },
+    {
+      "slug": "zeus-crypto-arch",
+      "title": "架构",
+      "file": "zeus-crypto-arch.md",
+      "section": "zeus_crypto"
+    },
+    {
+      "slug": "zeus-crypto-stack",
+      "title": "栈与数字",
+      "file": "zeus-crypto-stack.md",
+      "section": "zeus_crypto"
+    },
+    {
+      "slug": "wecom-overview",
+      "title": "项目概览",
+      "file": "wecom-overview.md",
+      "section": "wecom-agent-mcp"
+    },
+    {
+      "slug": "wecom-start",
+      "title": "快速开始",
+      "file": "wecom-start.md",
+      "section": "wecom-agent-mcp"
+    },
+    {
+      "slug": "wecom-arch",
+      "title": "架构",
+      "file": "wecom-arch.md",
+      "section": "wecom-agent-mcp"
+    },
+    {
+      "slug": "wecom-stack",
+      "title": "栈与数字",
+      "file": "wecom-stack.md",
+      "section": "wecom-agent-mcp"
+    },
+    {
+      "slug": "rebuild-overview",
+      "title": "项目概览",
+      "file": "rebuild-overview.md",
+      "section": "frontend-rebuild-skills"
+    },
+    {
+      "slug": "rebuild-start",
+      "title": "快速开始",
+      "file": "rebuild-start.md",
+      "section": "frontend-rebuild-skills"
+    },
+    {
+      "slug": "rebuild-arch",
+      "title": "架构",
+      "file": "rebuild-arch.md",
+      "section": "frontend-rebuild-skills"
+    },
+    {
+      "slug": "rebuild-stack",
+      "title": "栈与数字",
+      "file": "rebuild-stack.md",
+      "section": "frontend-rebuild-skills"
+    },
+    {
+      "slug": "myskills-overview",
+      "title": "项目概览",
+      "file": "myskills-overview.md",
+      "section": "my_skills"
+    },
+    {
+      "slug": "myskills-start",
+      "title": "快速开始",
+      "file": "myskills-start.md",
+      "section": "my_skills"
+    },
+    {
+      "slug": "myskills-arch",
+      "title": "架构",
+      "file": "myskills-arch.md",
+      "section": "my_skills"
+    },
+    {
+      "slug": "myskills-stack",
+      "title": "栈与数字",
+      "file": "myskills-stack.md",
+      "section": "my_skills"
+    },
+    {
+      "slug": "mcp-oauth-overview",
+      "title": "项目概览",
+      "file": "mcp-oauth-overview.md",
+      "section": "mcp-oauth"
+    },
+    {
+      "slug": "mcp-oauth-start",
+      "title": "快速开始",
+      "file": "mcp-oauth-start.md",
+      "section": "mcp-oauth"
+    },
+    {
+      "slug": "mcp-oauth-arch",
+      "title": "架构",
+      "file": "mcp-oauth-arch.md",
+      "section": "mcp-oauth"
+    },
+    {
+      "slug": "mcp-oauth-stack",
+      "title": "栈与数字",
+      "file": "mcp-oauth-stack.md",
+      "section": "mcp-oauth"
+    }
   ]
 }

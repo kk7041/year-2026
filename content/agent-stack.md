@@ -1,6 +1,6 @@
 | | |
 | --- | --- |
-| 语言 | TypeScript、JavaScript |
-| 运行时 | Cloudflare Workers、Durable Objects、R2 |
+| 仓 | `aicodewith-team/aicodewith-agent` |
+| 语言 | TypeScript |
 | 2026 commit | 92 |
 | 2026 PR | 54 |

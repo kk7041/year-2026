@@ -1,4 +1,6 @@
-| 仓 | 语言 | commit | PR |
-| --- | --- | ---: | ---: |
-| aicodewith_cms | TypeScript | 81 | 36 |
-| aicodewith_docs_studio | TypeScript | 31 | 15 |
+| | |
+| --- | --- |
+| 仓 | `aicodewith-team/aicodewith_cms` |
+| 语言 | TypeScript |
+| 2026 commit | 81 |
+| 2026 PR | 36 |

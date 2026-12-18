@@ -1,5 +1,5 @@
-公开文档和内容后台。
+公开文档的内容后台。Payload CMS，集合 `docs` / `nav-groups` / `api-routes`。
 
-仓：`aicodewith_cms`、`aicodewith_docs_studio`（都是私有 TypeScript）。
+仓：`aicodewith-team/aicodewith_cms`（私有）
 
-CMS 81 次 commit、36 个 PR。文档 Studio 31 次 commit、15 个 PR。
+生产 `cms.aicodewith.ai`。内容源从 Sanity 切到 Payload。

@@ -36,6 +36,7 @@ eq("year", data["year"], 2026)
 eq("user", data["user"], "kk7041")
 
 manifest_path = ROOT / "content" / "wiki.json"
+content_dir = ROOT / "content"
 if not manifest_path.exists():
     errors.append("missing content/wiki.json")
 else:
@@ -45,6 +46,8 @@ else:
         errors.append("wiki.json has no pages")
     first_by_section: dict[str, str] = {}
     sections: list[str] = []
+    titles_by_section: dict[str, list[str]] = {}
+    all_md = ""
     for page in pages:
         section = page.get("section")
         title = page.get("title")
@@ -56,17 +59,45 @@ else:
         if section not in first_by_section:
             first_by_section[section] = title
             sections.append(section)
-        path = ROOT / "content" / str(file)
+        titles_by_section.setdefault(section, []).append(title)
+        path = content_dir / str(file)
         if not path.exists():
             errors.append(f"missing content/{file}")
-        elif not path.read_text().strip():
-            errors.append(f"empty content/{file}")
+        else:
+            text = path.read_text()
+            all_md += text + "\n"
+            if not text.strip():
+                errors.append(f"empty content/{file}")
     for section, title in first_by_section.items():
         if title != "项目概览":
             errors.append(f"{section} first page is {title!r}, expected 项目概览")
-    if len(sections) < 8:
-        errors.append(f"expected at least 8 project sections, got {len(sections)}")
-    overview = ROOT / "content" / "overview.md"
+
+    team_repos = [
+        r["repo"] for r in data["commitsByRepo"] if r["repo"].startswith("aicodewith-team/")
+    ]
+    for repo in team_repos:
+        short = repo.split("/", 1)[1]
+        if short not in all_md and repo not in all_md:
+            errors.append(f"team repo {repo} not mentioned in wiki pages")
+
+    personal_repos = [
+        r["repo"] for r in data["commitsByRepo"] if r["repo"].startswith("kk7041/")
+    ]
+    architecture_sections = [
+        section
+        for section, titles in titles_by_section.items()
+        if "架构" in titles or any("架构" in t for t in titles)
+    ]
+    if len(architecture_sections) < 4:
+        errors.append(
+            f"expected personal architecture pages, got {len(architecture_sections)}"
+        )
+    for repo in personal_repos:
+        short = repo.split("/", 1)[1]
+        if short not in all_md and repo not in all_md:
+            errors.append(f"personal repo {repo} not mentioned in wiki pages")
+
+    overview = content_dir / "overview.md"
     if overview.exists():
         text = overview.read_text()
         for needle in (

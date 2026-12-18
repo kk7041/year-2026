@@ -1,9 +1,7 @@
-十月才有独立仓，后面两个月却是全年最密的一段。
+三种入口，同一份仓库。
 
-- 飞书私聊 / 群 / 话题帖
-- 运营后台 skill：发券、改价、封号先看 diff
-- 生产只读排障，禁止全表扫
-- 长期记忆拆成 topics，教训写 evolution
-- DeepSeek Harness 接进来当 GUI
+1. 交互式 CLI：终端里跑 `zeus`
+2. 飞书 bot：Dokploy / Docker，WebSocket 长连接，不需要公网 Webhook
+3. Harness Web UI：和飞书 bot 同一只容器，浏览器打开 `https://harness.tbug.cc`
 
-学到的：教训要写成下一场能执行的规则。合 main ≠ 现网已发。密钥当面贴了就进记忆，仓库仍不写。
+运行时配置永远 `~/.zeus/agent`（文件链到 `~/.aicodewith/zeus-agent/`）。`/app/agent` 只是镜像模板。仓库不含密钥明文。
