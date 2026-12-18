@@ -20,7 +20,9 @@ SLS `aicodewith_web` 吃的是这套容器 stdout，TTL 30 天。
 
 挂载 `POST /api/mounts.create` 必带 `serviceType=application` + `serviceId`。只传 `applicationId` 会建孤立挂载，容器里看不见。
 
-测试库 PG 和 SSH 同机不同口。别把 SSH 端口当数据库。
+测试库 `test_claude_code` 和 SSH 同机不同口。别把 SSH 端口当数据库。生产 `claude_code` 不在这台。
+
+面板自己的库是 `dokploy-postgres`。改应用 env 走 `@dokploy/server`，不要直接 UPDATE 面板库里的密文。
 
 ## 发版
 

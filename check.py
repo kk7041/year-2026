@@ -140,6 +140,14 @@ else:
         "grafana.aicodewith.com",
         "exit-sea",
         "tb-ug",
+        "claude_code",
+        "test_claude_code",
+        "payload_cms",
+        "zeus_sessions",
+        "owner_read",
+        "yongxing",
+        "apk:{key_hash}",
+        "UPSTASH",
     ):
         if needle not in all_md:
             errors.append(f"wiki pages missing {needle!r}")

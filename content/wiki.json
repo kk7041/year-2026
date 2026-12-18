@@ -64,6 +64,18 @@
       "section": "基础设施"
     },
     {
+      "slug": "infra-db",
+      "title": "数据库",
+      "file": "infra-db.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-redis",
+      "title": "Redis",
+      "file": "infra-redis.md",
+      "section": "基础设施"
+    },
+    {
       "slug": "infra-machines",
       "title": "机器",
       "file": "infra-machines.md",

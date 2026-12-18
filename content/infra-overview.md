@@ -7,7 +7,8 @@
 | 层 | 放哪 | 干什么 |
 | --- | --- | --- |
 | 控制台 / 公开页 | Dokploy（洛杉矶），不是 Vercel | 账户、密钥、定价、Studio、运营 JSON |
-| API | Rust 网关 + PostgreSQL + Redis | 渠道路由、限流、计费、流式转发 |
+| API | Rust 网关 + `claude_code` + Redis | 渠道路由、限流、计费、流式转发 |
+| 库 | 生产 PG / 测库 / CMS / D1 / `zeus_sessions` / DO | 账本、文档、记忆、对话、Agent 历史，不要混 |
 | Agent / MCP | Cloudflare Worker + Durable Object | 会话、工具、沙箱、生图/社媒/运营点查 |
 | 文件 | R2，公开域 `assets.aicodewith.ai` | 用户上传、MCP 上传、第三方预签名、Agent 文件 |
 | 日志 | 阿里云 SLS 美西 | Worker、网关、dashboard 容器 stdout 三份 LogStore，不要混查 |

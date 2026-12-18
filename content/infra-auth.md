@@ -2,7 +2,9 @@
 
 ## 用户登录
 
-控制台登录走 Supabase。管理后台开票仓也是 Supabase JWT，不是自家 JWT。
+控制台登录走 Supabase。业务 ID 是 `users.id`，登录 UUID 在 `users.supabase_user_id`。网关和流水认业务 ID。
+
+财务开票后台也是 Supabase JWT，不是自家 JWT。浏览器不要直连 supabase.co 刷 token，走站点 `/api/auth/login` / `/api/auth/refresh`，否则国内没 VPN 会卡死上传。
 
 ## 网关 Key
 
