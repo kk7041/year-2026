@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TBug · 2026</title>
+  <meta name="description" content="kk7041 / TBug 的 2026：这一年写过的代码、学会的栈、真正交出去的东西。" />
+  <meta property="og:title" content="TBug · 2026" />
+  <meta property="og:description" content="3429 次贡献。1129 个 PR。从中转站做到 Agent。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+
+  <header class="hero">
+    <p class="kicker">kk7041 · GitHub 到 12 月 18 日</p>
+    <h1>这一年，我把 API 中转站做成了能自己干活的系统。</h1>
+    <p class="lede">
+      三月才开始在 GitHub 留下痕迹。十个月里交了 <strong>1129</strong> 个 PR、
+      <strong>2256</strong> 次 commit、<strong>3429</strong> 次贡献。
+      栈从 TypeScript 控制台扩到 Rust 网关、Cloudflare Worker、MCP、Swift 菜单栏，以及一个会记教训的管家。
+    </p>
+    <p class="meta">
+      <a href="https://github.com/kk7041">github.com/kk7041</a>
+      <span>·</span>
+      数据取自 GitHub GraphQL，含私有仓。组织仓的代码是团队的；这份年报只记我经手过的痕迹。
+    </p>
+  </header>
+
+  <main id="main">
+    <section class="stats" aria-label="全年数字">
+      <article>
+        <p class="stat-label">贡献</p>
+        <p class="stat-value">3,429</p>
+        <p class="stat-note">198 个有提交的日子</p>
+      </article>
+      <article>
+        <p class="stat-label">Commit</p>
+        <p class="stat-value">2,256</p>
+        <p class="stat-note">最长连续 23 天</p>
+      </article>
+      <article class="focal">
+        <p class="stat-label">Pull Request</p>
+        <p class="stat-value">1,129</p>
+        <p class="stat-note">真正交出去的单位</p>
+      </article>
+      <article>
+        <p class="stat-label">新建仓库</p>
+        <p class="stat-value">12</p>
+        <p class="stat-note">从 3 月 8 日第一笔开始</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>贡献日历</h2>
+      <p class="section-lead">空了整个一季度。三月点火，七、十一、十二月三次抬升。峰值在 12 月 16 日：121 次。</p>
+      <div class="cal-wrap" id="calendar" aria-label="2026 贡献热力图"></div>
+      <ol class="month-bars" id="months" aria-label="按月贡献"></ol>
+    </section>
+
+    <section>
+      <h2>这一年学会了什么</h2>
+      <p class="section-lead">不是课程表。是仓库里反复交过的东西。</p>
+      <div class="learned">
+        <article>
+          <h3>把钱和流量放在同一条链路上</h3>
+          <p>Next.js 15 控制台管账户、密钥、发票、返佣；Rust + axum 网关做渠道路由、限流、计费。金额不用浮点，4xx 和上游账要拆开。一年里 dashboard 812 次 commit、网关 131 次。</p>
+          <p class="stack">TypeScript · Next.js · Rust · PostgreSQL · Redis</p>
+        </article>
+        <article>
+          <h3>Agent 要有手，不能只聊天</h3>
+          <p>Cloudflare Worker 当会话网关，Durable Object 记住一场对话，容器里跑真文件系统。Skill / MCP / 生图生视频工作室都从这里接出去。Agent 永远向上兼容网关，不让网关为 Agent 改协议。</p>
+          <p class="stack">Workers · Durable Objects · R2 · MCP · TypeScript</p>
+        </article>
+        <article>
+          <h3>运营要能被 Agent 点查，不能全表扫</h3>
+          <p>只读 MCP 打生产库和美西 SLS；客服后台发券、改限额、封 Key 全部先看 diff 再写。排障和改生产是两套闸门。</p>
+          <p class="stack">MCP · SLS · PLpgSQL · 运营后台 JSON</p>
+        </article>
+        <article>
+          <h3>公开页可以从压缩包重建</h3>
+          <p>没有源码仓库、没有 source map 时，读浏览器本来就会下的 HTML/CSS/JS，重建可读 React 组件。公开仓 <a href="https://github.com/kk7041/frontend-rebuild-skills">frontend-rebuild-skills</a> 就是这件事的安装入口。</p>
+          <p class="stack">React · hashed CSS · Agent Skills</p>
+        </article>
+        <article>
+          <h3>本地软件也要进工作流</h3>
+          <p>企微桌面库解密成 MCP；macOS 刘海 notch 看渠道状态；飞书 bot 变成会记长期记忆的管家 zeus。桌面不再是聊天窗口外面的东西。</p>
+          <p class="stack">Python · Swift · Cloudflare Tunnel · 飞书</p>
+        </article>
+        <article>
+          <h3>会把教训写成下一场能执行的规则</h3>
+          <p>coding-gates、TDD、资金路径审查、合 main ≠ 现网已发。记忆从 git 仓迁到 D1。一年最值钱的不是模型名单，是哪些坑不再踩第二次。</p>
+          <p class="stack">D1 · AGENTS.md · 闸门</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>时间线</h2>
+      <ol class="timeline">
+        <li>
+          <time>03</time>
+          <div>
+            <h3>留下第一笔</h3>
+            <p>3 月 8 日第一笔贡献。一到三月几乎空白，账本从这里才开始。</p>
+          </div>
+        </li>
+        <li>
+          <time>04–06</time>
+          <div>
+            <h3>中转站成形</h3>
+            <p>dashboard、文档站 CMS、网关、MCP。Mergio 前端同期 300 次 commit。四月单月 244，六月 278。</p>
+          </div>
+        </li>
+        <li>
+          <time>07</time>
+          <div>
+            <h3>第一次高峰</h3>
+            <p>458 次贡献。客服控制台、管理后台 Agent、Hermes / HappyMoMo 桌面实验并行。</p>
+          </div>
+        </li>
+        <li>
+          <time>08–09</time>
+          <div>
+            <h3>桌面与还原</h3>
+            <p>HappyMoMo Electron、公开前端还原 skill、个人记忆仓。贡献回落到 142，但公开能力开始外溢。</p>
+          </div>
+        </li>
+        <li>
+          <time>10</time>
+          <div>
+            <h3>zeus 和 Agent Chat</h3>
+            <p>个人仓 aicodewith-zeus 上线。Agent Worker、生图 MCP、23 天连续提交。十月 389。</p>
+          </div>
+        </li>
+        <li>
+          <time>11–12</time>
+          <div>
+            <h3>全年最密</h3>
+            <p>十一月 766，十二月截至 18 日已 710。ApiRuna 俄语站、社媒 MCP、ops MCP、企微 MCP、Swift notch。峰值日 121。</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>代码去了哪</h2>
+      <p class="section-lead">Commit 按仓库。私有仓只写组织/仓名，不展开内部实现。</p>
+      <ol class="repos" id="repos"></ol>
+    </section>
+
+    <section>
+      <h2>栈</h2>
+      <p class="section-lead">按这一年实际提交过的主语言，不是简历关键词。</p>
+      <ul class="langs">
+        <li><span>TypeScript</span> 控制台、CMS、Agent、MCP、俄语站</li>
+        <li><span>Rust</span> 网关渠道路由与计费</li>
+        <li><span>JavaScript</span> zeus 管家、Worker 运行时</li>
+        <li><span>Python</span> 企微 MCP、运维脚本、skill</li>
+        <li><span>Swift</span> macOS 刘海渠道状态</li>
+        <li><span>PLpgSQL</span> 计费、发票、只读视图</li>
+        <li><span>CSS / HTML</span> 公开页与还原预览</li>
+        <li><span>Shell / Docker</span> 发版、镜像、Cron</li>
+      </ul>
+    </section>
+
+    <section class="weekday-section">
+      <h2>哪天在写</h2>
+      <p class="section-lead">工作日扛了绝大部分。星期三最密，周末几乎停。</p>
+      <ol class="weekdays" id="weekdays"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>TBug · <a href="https://github.com/kk7041/year-2026">kk7041/year-2026</a> · 数据截止 2026-12-18 · 私有仓计数可见，源码不可见</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
