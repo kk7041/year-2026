@@ -496,6 +496,12 @@
       "section": "HappyMoMo v2"
     },
     {
+      "slug": "happymomo-v2-arch",
+      "title": "架构",
+      "file": "happymomo-v2-arch.md",
+      "section": "HappyMoMo v2"
+    },
+    {
       "slug": "happymomo-v2-stack",
       "title": "栈与数字",
       "file": "happymomo-v2-stack.md",

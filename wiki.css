@@ -332,6 +332,27 @@ a { color: inherit; text-decoration: none; }
 }
 .wiki-article a:hover { color: var(--accent); }
 .wiki-article img { max-width: 100%; height: auto; }
+.wiki-figure {
+  margin: 28px 0 32px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 #fff inset, var(--shadow);
+  overflow-x: auto;
+}
+.wiki-figure img {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  background: var(--bg);
+}
+.wiki-figure figcaption {
+  padding: 10px 16px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
 .wiki-article code {
   font-family: var(--font-mono);
   font-size: .86em;

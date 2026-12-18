@@ -140,6 +140,22 @@ function enhanceArticle() {
     table.replaceWith(wrap);
     wrap.appendChild(table);
   });
+  articleEl.querySelectorAll("img").forEach((img) => {
+    const src = img.getAttribute("src") || "";
+    if (src && !/^(https?:|data:|\/|\.\/)/i.test(src)) {
+      img.setAttribute("src", `./${src}`);
+    }
+    img.setAttribute("loading", "lazy");
+    img.setAttribute("decoding", "async");
+    if (img.closest("figure")) return;
+    const figure = document.createElement("figure");
+    figure.className = "wiki-figure";
+    const caption = document.createElement("figcaption");
+    caption.textContent = img.getAttribute("alt") || "";
+    img.replaceWith(figure);
+    figure.appendChild(img);
+    if (caption.textContent) figure.appendChild(caption);
+  });
 }
 
 function closeNav() {

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">HappyMoMo 脸、手、绳子</title>
+  <desc id="arch-desc">人坐在电脑前双击图标。Electron 壳先跑，preload 露出窄缝，v2 窗口画出聊天、设置卡片和工具 OTA。对象存储仓把包装上船并验签。三份仓不捆在一次发版里。</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.9" fill="rgba(39,39,42,0.08)"/>
+    </pattern>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5c6170"/></marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f4efe6"/>
+  <rect width="100%" height="100%" fill="url(#dots)" opacity="0.45"/>
+
+  <rect x="56" y="36" width="560" height="448" rx="10" fill="rgba(39,39,42,0.02)" stroke="rgba(39,39,42,0.12)" stroke-width="0.8"/>
+  <rect x="268" y="40" width="72" height="14" rx="2" fill="#f4efe6"/>
+  <text x="304" y="51" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">本机</text>
+
+  <rect x="640" y="36" width="304" height="448" rx="10" fill="rgba(39,39,42,0.02)" stroke="rgba(39,39,42,0.12)" stroke-width="0.8"/>
+  <rect x="748" y="40" width="88" height="14" rx="2" fill="#f4efe6"/>
+  <text x="792" y="51" fill="#8a8478" font-size="8" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">上船</text>
+
+  <rect x="84" y="84" width="200" height="72" rx="8" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+  <text x="184" y="114" fill="#27272a" font-size="14" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">人</text>
+  <text x="184" y="134" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">已经坐在电脑前</text>
+
+  <rect x="84" y="196" width="200" height="88" rx="8" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+  <text x="184" y="226" fill="#27272a" font-size="14" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">手 · electron</text>
+  <text x="184" y="246" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">主进程 · 打包</text>
+  <text x="184" y="262" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">Windows NSIS</text>
+
+  <rect x="84" y="324" width="200" height="72" rx="8" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+  <text x="184" y="354" fill="#27272a" font-size="14" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">preload 窄缝</text>
+  <text x="184" y="374" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">面只能调壳愿意露的</text>
+
+  <rect x="336" y="196" width="248" height="200" rx="8" fill="#f3d7cc" stroke="#bf4520" stroke-width="1.4"/>
+  <text x="460" y="248" fill="#27272a" font-size="16" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">脸 · v2</text>
+  <text x="460" y="272" fill="#27272a" font-size="11" font-family="system-ui, sans-serif" text-anchor="middle">聊天能滚</text>
+  <text x="460" y="292" fill="#27272a" font-size="11" font-family="system-ui, sans-serif" text-anchor="middle">设置是卡片</text>
+  <text x="460" y="312" fill="#27272a" font-size="11" font-family="system-ui, sans-serif" text-anchor="middle">工具 OTA 在本机</text>
+  <text x="460" y="348" fill="#5c6170" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">41 commit · 7 PR</text>
+
+  <rect x="672" y="196" width="240" height="200" rx="8" fill="#fffdf8" stroke="#d7d0c4" stroke-width="1"/>
+  <text x="792" y="248" fill="#27272a" font-size="14" font-weight="600" font-family="system-ui, sans-serif" text-anchor="middle">绳子 · oss</text>
+  <text x="792" y="272" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">对象存储托管</text>
+  <text x="792" y="292" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">minisign 验签</text>
+  <text x="792" y="312" fill="#5c6170" font-size="10" font-family="system-ui, sans-serif" text-anchor="middle">合 main 才上船</text>
+  <text x="792" y="348" fill="#5c6170" font-size="9" font-family="ui-monospace, monospace" text-anchor="middle">1 commit · 不是开源窗口</text>
+
+  <path d="M 184,156 V 188" fill="none" stroke="#5c6170" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="196" y="176" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace">双击</text>
+  <path d="M 184,284 V 316" fill="none" stroke="#5c6170" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M 284,360 H 328" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+  <text x="306" y="352" fill="#bf4520" font-size="8" font-family="ui-monospace, monospace">露出</text>
+  <path d="M 584,296 H 664" fill="none" stroke="#5c6170" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="624" y="288" fill="#5c6170" font-size="8" font-family="ui-monospace, monospace">包装船</text>
+
+  <text x="84" y="468" fill="#8a8478" font-size="8" font-family="system-ui, sans-serif">壳先跑，窗口后画。改卡片不必重签安装器。</text>
+</svg>
