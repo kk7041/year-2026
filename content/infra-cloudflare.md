@@ -1,29 +1,9 @@
-两套 Cloudflare，不要混。
+Cloudflare 在这一年变成产品的手，不是 CDN 备注。
 
-## 产品账号
+人要在网页里跑 Agent 的时候，控制台进程不够用。会话要挂着、容器要有文件系统、MCP 要出网。这些放到 Worker 上，边缘离用户近，休眠也便宜。自定义域是 `agent.aicodewith.ai`、`mcp.aicodewith.ai`、`social-mcp.aicodewith.ai`、`assets.aicodewith.ai`。打这些域要带浏览器 UA。裸脚本会被 1010 拦——这不是故障，是把扫描挡在产品面外面。
 
-管 Agent Chat、生图 MCP、社媒 MCP、R2 桶、自定义域：
+发版也为此改过。本机 `wrangler deploy` 会剥掉 container 块，还会把没准备好的 Durable Object migration 一并带上。现网于是改走 `scripts/deploy-api.sh` 直传 Cloudflare API。默认不带 migration。要上新 DO 才显式开。收益是一次发版不会把所有人的会话 schema 推到半空。
 
-- `agent.aicodewith.ai`
-- `mcp.aicodewith.ai`
-- `social-mcp.aicodewith.ai`
-- `assets.aicodewith.ai`
+另一套账号是 `tbug.cc`。产品 `CLOUDFLARE_*` 管不了它。这里放 D1 `zeus_memory`、运营 MCP、`harness.tbug.cc`、企微隧道、Mac SSH。记忆脚本认 `TBUG_CLOUDFLARE_*`，两套 token 撞了会拒。这是故意的。有一次差点用产品钥匙改私人 zone，拒掉比事后擦 DNS 便宜。
 
-打这些域要带浏览器 UA。裸 urllib 会被 1010 拦。
-
-发 Agent Worker 走 `scripts/deploy-api.sh` 直传 Cloudflare API。不要 `wrangler deploy`：本机 wrangler 会剥 container 块，还会把未应用的 migration 带上。默认不带 Durable Object migration。要上新 DO 才显式 `--migrate-v5`。
-
-## 个人账号 `tbug.cc`
-
-管：
-
-- D1 `zeus_memory`：zeus 记忆真源，不是对话库
-- 运营 MCP Worker（Hyperdrive 连只读库）
-- `harness.tbug.cc`、企微隧道、Mac SSH、Try Omarchy noVNC
-- Zero Trust：Harness Access、Ops MCP Portal、邮箱 OTP
-
-产品 `CLOUDFLARE_*` 管不了这个 zone。记忆脚本认 `TBUG_CLOUDFLARE_*`，两套 token 撞了会拒。
-
-## 不在 Cloudflare 上的
-
-dashboard 现网和 PR 预览都在 Dokploy。Vercel `exit-sea` 只留旧项目，查 Runtime Logs 不当现网。CMS / 文档站曾在 Vercel，内容源是 Payload。
+dashboard 不在 Cloudflare 上。现网和预览都在 Dokploy。Vercel 团队 `exit-sea` 只留旧项目，查 Runtime Logs 不当现网。人问「上了没」，先问是页面、cron，还是 Worker。

@@ -1,35 +1,17 @@
-产品面上的「有手」都是 Cloudflare Worker，不是 dashboard 进程。改聊天运行时去 `aicodewith-agent`，改页面和签发 token 去 dashboard。
+Agent 要有手，不能只聊天。手不在 dashboard 进程里。
 
-## Agent Chat
+改聊天运行时去 `aicodewith-agent`。改页面、签发短 token 去控制台。浏览器连 `agent.aicodewith.ai`，WebSocket 走会话路径，token 放在 subprotocol，不进 URL。人把分享链接丢到群里，链接里不会出现 Key。管理口带 Origin 直接 403，避免网页误打运维接口。
 
-自定义域 `agent.aicodewith.ai`。浏览器 WebSocket 走 `/agents/chat-agent/<sessionId>`，token 在 subprotocol，不进 URL。JWE 短 TTL，带 Origin 的管理口直接 403。
+每场对话是一个 Durable Object。`ChatAgent` 记住这一场，历史在 DO 自己的 SQLite，不写网站 Postgres。`SessionIndex` 给人自己的会话列表。`AgentSandbox` 每用户一个容器，目录按会话切开，出网有白名单——这才能装 skill、改文件，又不必把整台 VPS 交给浏览器。`DeviceAccount` 管 Windows / Mac 连接器。Hibernation 默认开。关掉会把闲置会话的账单从「偶发」变成「常驻」。
 
-Durable Object：
+发版 `bash scripts/deploy-api.sh`。不要 wrangler，不要默默带 migration。合 main 不等于 Worker 已发。人说合并发版才发。没有 cibot 自动推。
 
-| DO | 作用 |
-| --- | --- |
-| `ChatAgent` | 每场会话，历史在 DO SQLite |
-| `SessionIndex` | 每用户会话列表 |
-| `AgentSandbox` | 每用户一个容器，会话目录 `/workspace/s/<sid>`，出网白名单 |
-| `AdminIndex` | 全局只读管理镜像 |
-| `DeviceAccount` | 每用户设备账本，Windows / Mac 连接器 |
+模型永远适配网关。Claude 走 Messages，GPT 走 Responses，Gemini 走原生。不要让网关为 Agent 改 4xx。GPT 的缓存键按 session 钉，时钟不要写进 `instructions`。这一条省的是钱：同会话工具循环一旦 miss cache，账单会按「每轮都是新对话」往上走。
 
-Hibernation 默认开，禁止关掉。发版 `bash scripts/deploy-api.sh`，不要 wrangler，不要默默带 migration。
+Studio 参考图也经过这里。dashboard 把 URL 塞进 `<<studio_refs>>`，Worker 剥块后强制注入。首尾帧和角色参考分字段，混了 MCP 直接报错。人以为「同一张图」，协议上不是。
 
-模型永远适配网关：Claude `/v1/messages`，GPT `/v1/responses`，Gemini generateContent，其余 chat completions。不要让网关为 Agent 改协议。GPT 的 `prompt_cache_key` 按 session 钉，时钟不要写进 `instructions`。
+生图 MCP、社媒 MCP 都是无状态 Worker。用户的 Key 原样转给网关，不存、不打印。OAuth 在网站完成，Worker 只声明自己是谁。接反两个域，社媒会去出图，出图会去发帖。
 
-Studio 参考图：dashboard 把 URL 塞进 `<<studio_refs>>`，Worker 剥块后强制注入工具参数。图片仍进 `images` 当首尾帧；MCP 新字段 `reference_images` 是角色参考，两边不要混。
+运营 MCP 挂在个人账号。Hyperdrive 连只读库。点查用户、请求、订单、SLS，禁止全表扫。这才让「运营要能被 Agent 点查」成立，又不会把生产表扫穿。
 
-GitHub 插件走官方远程 MCP。登录 OAuth 和插件 OAuth 是两套 client id。社媒插件打 `social-mcp.aicodewith.ai`，生图打 `mcp.aicodewith.ai`，不要接反。
-
-## 生图 / 社媒 MCP
-
-都是无状态 Worker，`createMcpHandler`，Streamable HTTP。用户的 `sk-acw-` 原样转给 `api.aicodewith.ai`，不存、不打印。OAuth 授权在网站完成，Worker 只发 Protected Resource Metadata。
-
-## 运营 MCP
-
-挂在个人账号，不是产品账号。Hyperdrive 连生产只读库。点查用户 / 请求 / 订单 / SLS，禁止全表扫。企微归档不在这个 Worker。
-
-## 日志转发
-
-主 Worker 自己的 Workers Logs 可以关。结构化日志打 `acw_ops_v1`，`tail_consumers` 接到 SLS forwarder，和 Agent Chat 共用 `aicodewith_agent` 这份 LogStore。查 MCP 过滤 `agent_kind: mcp`。
+主 Worker 自己的 Workers Logs 可以关。结构化日志打到转发器，和 Agent Chat 共用 `aicodewith_agent`。查 MCP 过滤种类，不要把会话和工具混成一锅。

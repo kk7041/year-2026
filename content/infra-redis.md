@@ -1,16 +1,11 @@
-Redis 不是第二份 Postgres。生产那份是 TCP，和 `claude_code` 同机。
+Redis 不是第二份 Postgres。它管的是「这一秒能不能再打」。
 
-## 干什么
+生产那份是 TCP，和 `claude_code` 同机。用户并发槽在这里。挂了，网关在进渠道之前就 429，不写渠道日志。人只看见并发受限，客服去翻 `channel_request_log` 会扑空——那不是漏记，是故意不进渠道循环。
 
-| 键 / 用途 | 谁写 | 挂了会怎样 |
-| --- | --- | --- |
-| 用户并发槽 | 网关 | 进渠道前 429 `concurrency_limited`，不写 CRL |
-| `apk:{key_hash}` | 鉴权缓存 | 改限额 / 黑名单不会立刻生效，TTL 大约 30 秒。staging 先 DEL |
-| MCP OAuth 授权码 | dashboard | 独立连接。挂了 503，不降级成内存 |
-| 渠道 / 分钟桶 | 网关热路径 | 再 rollup 进 PG |
+Key 鉴权走 `apk:{key_hash}`。TTL 短。改限额、改黑名单不会自己立刻生效，大约半分钟。staging 要立刻验，先删缓存。只改表字段、不 `key set-active`，页面已经改了，网关还按旧权限放行。人会以为产品撒谎。
 
-不要配 `UPSTASH_REDIS_REST_*`。那是旧方案。
+MCP OAuth 授权码也在 Redis，独立连接。挂了 503，不降级成内存。进程一重启，别人就能拿作废码换 Key。这口不能「先顶着」。
 
-`key set-active` 会清鉴权缓存。只改 `api_keys` 限额字段不会。Key 显式锁了 `channel_codes` / 档位时不读不写用户渠道缓存。
+渠道和分钟桶是热路径，再 rollup 进 PG。不要再配 `UPSTASH` REST 给 MCP。旧方案在另一张网上，超时的时候 OAuth 会假活。
 
-ApiRuna 有自己那份 Redis，不要和生产这份混。
+Key 显式锁了渠道或档位时，不读不写用户级缓存。账户关了特价不生效，先看这把 Key 自己的锁。ApiRuna 有自己那份 Redis，不要和生产这份混——俄语站限流打到主站，两边的人会同时 429。

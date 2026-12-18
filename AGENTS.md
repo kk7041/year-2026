@@ -10,6 +10,6 @@ TBug 个人 2026 年终页。静态站，数据烘焙在 `data.json`。
 - 个人仓：二级再加「架构」，写自己的设计，不贴密钥、内部 URL、聊天 ID。
 - 导航在 `content/wiki.json`，正文在 `content/*.md`。改完跑 `python3 check.py`。
 - `check.py` 会核对每个团队仓和每个 `kk7041/*` 仓名都出现在正文里。
-- 「基础设施」栏写 Cloudflare / R2 / Worker / SLS / Dokploy / 机器 / SSH / 隧道 / Mac / 数据库 / Redis。只写职责和数据流，不写账号 ID、token、内网 IP、连接串、私钥、聊天 ID。
+- 「基础设施」栏写 Cloudflare / R2 / Worker / SLS / Dokploy / 机器 / SSH / 隧道 / Mac / 数据库 / Redis。写成业务故事：为什么改、改完人少等了什么、账本少错了什么。不要只剩职责表。不写账号 ID、token、内网 IP、连接串、私钥、聊天 ID。
 - 「产品」栏写 UI / UX / 产品逻辑 / 目录 / 人碰到的面。规则来自用户原话和 evolution，不编审美。参数读 `ai_models`，Agent 向上兼容网关。不写密钥、订单号、聊天 ID。
 - 「这一年」在数字后面写时间线：三月之后每个月那批 GitHub 更新是为了啥。标题来自 authenticated GraphQL PR，写成主题，不堆 SHA，不贴密钥。

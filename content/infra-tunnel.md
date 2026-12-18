@@ -1,48 +1,13 @@
-个人域名 `tbug.cc` 的入口几乎都经 Cloudflare。产品域 `*.aicodewith.ai` 是另一套账号。
+个人域名要进管家、进企微、进 Mac，但不能把产品域的钥匙借过来。`tbug.cc` 几乎都经 Cloudflare。`*.aicodewith.ai` 是另一套账号。
 
-## DNS 合同
+工作台前端在 Vercel Hobby，`tbug.cc` 和 www 指过去。飞书探活 `bot.tbug.cc`、网页 `harness.tbug.cc` 指 staging Traefik。运营点查 `ops-mcp.tbug.cc` 是个人账号 Worker，门户 `ops.tbug.cc` 走 Cloudflare MCP Portal。给运营只发门户地址，走邮箱 OTP，不要发上游 Bearer。加人改 Rule group，不要每条策略改一遍。
 
-| 名字 | 指哪 | 代理 |
-| --- | --- | --- |
-| `tbug.cc` / `www` | Vercel Hobby 工作台前端 | 开 |
-| `bot.tbug.cc` | staging Traefik → 飞书 bot `:8787` | 开 |
-| `harness.tbug.cc` | 同一台 Traefik → Harness 3081 | 开 |
-| `ops-mcp.tbug.cc` | 个人账号 Worker | 开 |
-| `ops.tbug.cc` | Cloudflare MCP Portal | 开 |
-| `api.tbug.cc` | 阿姆斯特丹个人 VPS | **关**。别改 |
-| `wecom-mcp.tbug.cc` | 隧道 → Mac `:8765` | CNAME 隧道 |
-| `wecom.tbug.cc` | 隧道 → Mac `:8766` 公开只读面 | CNAME 隧道 |
-| `mac-ssh.tbug.cc` | 隧道 → Mac sshd 22 | CNAME 隧道 |
-| `omarchy.tbug.cc` | 隧道 → Mac noVNC `:6080` | CNAME 隧道 |
+`api.tbug.cc` 指阿姆斯特丹个人 VPS，代理必须关。打开会把 Reality 和节点页打坏。人只看见「节点挂了」，其实是橙云把伪装协议拆了。
 
-`api.tbug.cc` 代理关着。打开会把 Reality / 节点页打坏。
+企微和 Mac 共用一条隧道 `wecom-mcp`，配置在 Cloudflare 远程。不要新建第二条去加桌面。按 host 分：`wecom-mcp.tbug.cc` 鉴权 MCP、公开只读、SSH `mac-ssh.tbug.cc`、Try Omarchy 的 noVNC。Mac 上 launchd 跑 `cloudflared`。合盖会睡，公开面和 SSH 一起断。这就是为什么「zeus 连不上 Mac」经常不是钥匙坏了，是笔记本盖上了。
 
-## 一条隧道，四个 ingress
+Access 组织是 `tbug`，IdP 只有邮箱 OTP。不要用产品账号的人。Harness 曾经有 Traefik basicAuth，后来按「不用登录」拆掉，URL 即入场券。要收紧才上 Access。运营门户类型必须是 MCP 门户，不要做成普通自托管——做成自托管，OTP 过了仍要再贴 Bearer。
 
-隧道名 `wecom-mcp`，配置在 Cloudflare 远程，不是本机 yaml。不要新建第二条去加桌面。404 前按 host 分：
+VPS 网页桌面那套 Access 已经拆了。不要把 `omarchy.tbug.cc` 切到 VPS。网页 VNC 出国打字会卡，收益抵不过。
 
-```
-wecom-mcp.tbug.cc  → 127.0.0.1:8765   企微鉴权 MCP
-wecom.tbug.cc      → 127.0.0.1:8766   企微公开只读
-mac-ssh.tbug.cc    → 127.0.0.1:22     SSH
-omarchy.tbug.cc    → 127.0.0.1:6080   Try Omarchy noVNC
-```
-
-Mac launchd `com.tbug.wecom-tunnel` 跑 `cloudflared tunnel run --protocol http2`。合盖会睡，公开面和 SSH 一起断。
-
-## Access
-
-Zero Trust 组织 `tbug`，IdP 只有邮箱 OTP。不要用产品账号的人。
-
-- `ZEUS Harness`：`self_hosted`，`harness.tbug.cc`。现在 Traefik basicAuth 已经拆掉，URL 即入场券。要收紧才上 Access。
-- `Ops Portal`：类型必须 `mcp_portal`，不要 `self_hosted`。给运营只发门户地址，走 OTP，不要发上游 Bearer。
-- 运营 MCP、企微归档 MCP 绑在门户后面。加人改 Rule group，不要每条策略改一遍。
-
-VPS 网页桌面那套 Access 已经拆了。不要把 `omarchy.tbug.cc` 切到 VPS。
-
-## 打不开时先看哪
-
-- 橙云：浏览器按键出国，`harness.tbug.cc` 会卡打字。不是两个容器同机的问题。
-- 1010：打 `agent.aicodewith.ai` / MCP 域要浏览器 UA。
-- 隧道 421：MCP 没放 `allowed_hosts`。
-- SSH banner 空：阿姆斯特丹内存满了，去 KiwiVM。
+打不开时先看哪。橙云会让 `harness.tbug.cc` 卡打字，不是两个容器同机。1010 是产品 Worker 要浏览器 UA。隧道 421 是 MCP 没放允许的 host。SSH banner 空，去阿姆斯特丹的 KiwiVM。

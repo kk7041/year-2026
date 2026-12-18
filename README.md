@@ -6,7 +6,7 @@
 - 个人仓：同样从「项目概览」起，再加一页「架构」。
 - 这一年：数字之后是时间线。三月起每个月那批更新是为了啥。
 - 产品：UI、UX、产品逻辑、目录。参数读库，不写死 TypeScript。
-- 基础设施：Cloudflare、R2、Worker、SLS、Dokploy、机器、SSH、隧道、Mac、数据库、Redis。不写密钥和内网地址。
+- 基础设施：Cloudflare、R2、Worker、SLS、Dokploy、机器、SSH、隧道、Mac、数据库、Redis。写成为什么改、改完得到什么，连回产品。不写密钥和内网地址。
 
 站点：https://kk7041.github.io/year-2026/
 

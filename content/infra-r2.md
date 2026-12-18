@@ -1,21 +1,11 @@
-公开文件走 R2，域名 `assets.aicodewith.ai`。字节尽量不经过 dashboard 和网关。
+Studio 一接参考图，控制台就开始喘。图要进网页、进 MCP、进第三方工作台，三条路若都打 dashboard，第一次出图会卡在上传，而不是卡在模型。
 
-## 前缀合同
+所以公开文件改走 R2，域名 `assets.aicodewith.ai`。字节尽量不经过控制台和网关。同一只产品桶，按谁写的拆前缀，免得 CLI 把登录上传口打爆，也免得网站去打网关 `POST /v1/files`。
 
-同一只产品桶，前缀分开：
+网站登录走 `user_upload/`。人在 Studio 选参考图，走这条。生图 MCP 走 `mcp_upload/`，CLI 本地文件不要绕到 dashboard。第三方工作台走 `api_upload/`，六十秒预签名，图十兆、视频五十兆。`.com` 资产域名改写成 `.ai`，旧书签还在也能落到新桶。
 
-| 前缀 | 谁写 | 给谁用 |
-| --- | --- | --- |
-| `user_upload/` | 网站登录 `POST /api/user/image-upload` | Studio 参考图、用户素材 |
-| `mcp_upload/` | 生图 MCP `prepare_upload` | CLI 本地文件，不打 dashboard 上传口 |
-| `api_upload/` | `POST /api/v1/uploads` 预签名 PUT | 第三方工作台。60 秒预签名，jpeg/png/webp 10MB，mp4/mov 50MB |
+Agent 会话文件另有桶。沙箱在 Cloudflare Container，文件在 R2，不和公开素材混。人分享一场对话时，附件不会从用户图库里漏出去。
 
-不要打网关 `POST /v1/files`。MCP 不要走网站上传口。`.com` 资产域名改写成 `.ai`。
+还有一次生产根盘打满。全员请求抓包曾写本地卷，盘满之后网关自己先挂，用户只看见 5xx。后来改成另一只私有桶，对象加密，失败不写本地盘。风控看原文读白名单那份，不要把加密对象塞给那个口。收益很具体：抓包再坏，也不该把现网一起带走。
 
-Agent 会话文件另有桶，不和公开素材混。沙箱在 Cloudflare Container，文件在 R2。
-
-## 抓包桶
-
-全员请求抓包是另一只私有桶，对象 AES-256-GCM 信封。失败不写本地盘。白名单明文在 `raw-requests/`，风控看原文读的是这份，不要把加密 `capture/` 对象塞给那个口。生产根盘打满过一次之后，本地卷抓包已经关掉。
-
-网关把 data URI 生图参考图解码后上传公开 R2 `api_inline/`，换成 HTTPS 再打上游。单张解码后 ≤10MB。
+网关碰到 data URI 参考图，会先解到公开 R2 `api_inline/`，换成 HTTPS 再打上游。上游不吃 data URI，页面却必须能贴。这是产品口径，不是存储洁癖。

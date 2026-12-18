@@ -1,23 +1,11 @@
-三套鉴权不要混：用户登录、网关 API Key、内部 / cron。
+人能登录，不代表这把 Key 能打。三套鉴权曾经混在一个「token」里，客服会让用户把登录态贴进网关，或者把 cron 口暴露给浏览器。
 
-## 用户登录
+控制台登录走 Supabase。业务 ID 是用户表主键，登录 UUID 另存。网关和流水认业务 ID。混用一次，用量对不上人，发票也对不上人。财务开票后台同样是 Supabase JWT。浏览器不要直连 supabase.co 刷 token。国内没 VPN 会卡死上传，发票文件发不出，人以为是财务系统挂了。改走站点自己的登录和刷新之后，上传不再绑国外那一跳。
 
-控制台登录走 Supabase。业务 ID 是 `users.id`，登录 UUID 在 `users.supabase_user_id`。网关和流水认业务 ID。
+网关 Key 是另一套。模型权限走黑名单：空就是全开，新模型默认可用。这是产品选择——目录一上新，老用户立刻能用，不必再勾一次。故意关过的不要自动打开。Key 还可以按服务钉死渠道。空数组等于该服务全拒。和档位同时存在时取交集。人在页面上关掉的模型，进网关就要拦，不能只在 UI 上灰掉。
 
-财务开票后台也是 Supabase JWT，不是自家 JWT。浏览器不要直连 supabase.co 刷 token，走站点 `/api/auth/login` / `/api/auth/refresh`，否则国内没 VPN 会卡死上传。
+管理员停的 Key，用户不能自己打开。风控停的可以。封账号不会自动停 Key，也不会踢已登录会话。这不是漏，是口径：封的是登录，不是已经发出去的调用。客服要停调用，得另停 Key。
 
-## 网关 Key
+MCP 登录在网站完成。签发来源是 mcp 的 Key，不占五把上限。生图和社媒共用，网关按路径放行。Agent Chat 另有专用 Key，仍走网关扣费，不进用户列表。浏览器只拿短票。管理口带 Origin 直接拒绝。
 
-用户 Key 是 `sk-acw-`。模型权限走黑名单 `permissions.denied_models`：缺字段或空数组 = 全开，新模型默认可用。故意关过的不要自动打开。
-
-Key 还可以按服务钉死 `channel_codes`。有这个键时只留白名单渠道；空数组 = 该服务全拒。和档位白名单同时存在时取交集。
-
-管理员停用的 Key 用户不能自己打开。风控停的 Key 用户可以再开。封账号不会自动停 Key，也不会踢已登录会话。
-
-MCP OAuth 在网站完成。签发 `source=mcp` 的 Key，不占五把上限。生图 MCP 和社媒 MCP 共用同一把，网关按路径放行。`resource` 默认放行 `mcp.aicodewith.ai` 和 `social-mcp.aicodewith.ai`。
-
-Agent Chat 专用 Key `purpose=agent`，仍走网关扣费，不进用户列表、不占把数。浏览器 token 是短 TTL JWE，管理口带 Origin 直接 403。
-
-## 内部 / cron
-
-运营后台 JSON 要 admin session。企微自动发体验额度是部署环境 token，不是 admin session。抓包、画廊刷新、对账走 cron Bearer。这些口不要暴露给浏览器。
+内部 cron、企微自动发体验金、画廊刷新，用部署环境的口，不要暴露给浏览器。人在 pelican 页贴的 Key 只在本机。PostHog 不算账，也不该看见这把 Key。
