@@ -161,6 +161,12 @@ else:
         "pelicanChatModels",
         "能力市场",
         "<<studio_refs>>",
+        "3 月 8 日",
+        "Havliand_Agent",
+        "acw-support-console",
+        "happymomo_desktop",
+        "进程内 cibot",
+        "pelican-test",
     ):
         if needle not in all_md:
             errors.append(f"wiki pages missing {needle!r}")
