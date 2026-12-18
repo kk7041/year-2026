@@ -16,6 +16,54 @@
       "section": "这一年"
     },
     {
+      "slug": "infra-overview",
+      "title": "项目概览",
+      "file": "infra-overview.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-cloudflare",
+      "title": "Cloudflare",
+      "file": "infra-cloudflare.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-r2",
+      "title": "R2",
+      "file": "infra-r2.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-worker",
+      "title": "Worker",
+      "file": "infra-worker.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-sls",
+      "title": "SLS",
+      "file": "infra-sls.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-deploy",
+      "title": "部署",
+      "file": "infra-deploy.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-auth",
+      "title": "鉴权",
+      "file": "infra-auth.md",
+      "section": "基础设施"
+    },
+    {
+      "slug": "infra-money",
+      "title": "过钱",
+      "file": "infra-money.md",
+      "section": "基础设施"
+    },
+    {
       "slug": "dashboard-overview",
       "title": "项目概览",
       "file": "dashboard-overview.md",

@@ -26,3 +26,5 @@ Mac（企微桌面已登录）
 - 公开面：14 个只读工具，无 token，路径带不可猜前缀。不要把写操作放上去
 
 解密是纯 Python，Linux 上同样能解。难点是平台门和 TCC，不是 sqlite。
+
+不要把解密库 rsync 进 VPS。Mac 上行太慢，全量要几十分钟还断。只保留 MCP 直连本机库，经 Cloudflare 隧道给远端 agent。

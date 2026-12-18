@@ -63,7 +63,8 @@ CLI 模式：`ZEUS_MODE=cli`，entrypoint 闲置，SSH 进去再跑 `zeus`。
 
 - `ModelRuntime` 单例，模型目录在 `agentDir/models-store.json`
 - 工具白名单：`read` / `bash` / `edit` / `write` / `grep` / `find` / `ls`，外加 `mcp__*` 和 `sls_query`
-- MCP 走 Pi `createMcpExtension`，读 `~/.aicodewith/zeus-agent/mcp.json`。加载失败不能挡住建会话。不要绑 SLS MCP，SLS 是内核工具
+- MCP 走 Pi `createMcpExtension`，读 `~/.aicodewith/zeus-agent/mcp.json`。加载失败不能挡住建会话。不要绑阿里云官方 SLS MCP。排障 SLS 是内核工具 `sls_query`，直打美西 GetLogs
+- 生产库点查走运营 MCP，只读。写生产走客服后台 JSON + diff
 - 中转失败用 `src/kernel/proxy-retry.ts` 无界重试。网页用 DSH `llm-retry`，不要混
 - 身份和闸门在 `src/kernel/prompt.ts`。改 `agent/APPEND_SYSTEM.md` 不会进会话
 

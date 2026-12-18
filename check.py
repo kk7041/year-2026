@@ -110,6 +110,25 @@ else:
         ):
             if needle not in text:
                 errors.append(f"overview.md missing {needle!r}")
+    for needle in (
+        "Cloudflare",
+        "Durable Object",
+        "assets.aicodewith.ai",
+        "aicodewith_agent",
+        "proxy_project",
+        "aicodewith_web",
+        "Dokploy",
+        "Hyperdrive",
+        "user_upload/",
+        "mcp_upload/",
+        "api_upload/",
+        "GetLogs",
+        "zeus_memory",
+        "tiny-meadow",
+    ):
+        if needle not in all_md:
+            errors.append(f"wiki pages missing {needle!r}")
+
     html = (ROOT / "index.html").read_text()
     if 'id="wiki-nav"' not in html:
         errors.append("index.html missing wiki sidebar")

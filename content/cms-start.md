@@ -3,4 +3,6 @@
 - 写文档 API：Markdown upsert
 - 文档 MCP：list / get / upsert，给其它 agent 用
 
+图片仍走 `assets.aicodewith.ai`，不进 Payload media。文档站 SSG 必须限流，否则预渲染随机 500。
+
 学到的：公开页还原交付 React 组件，别拿 Chrome dump 的 innerHTML 当预览。
