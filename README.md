@@ -1,6 +1,6 @@
 # TBug · 2026
 
-文档站。左侧一级是 2026 年参与过的项目。
+文档站。写作跟第一版：这一年把 API 中转站做成了能自己干活的系统。左侧一级是项目。
 
 - 团队仓：一栏一个仓库。二级是「项目概览」「快速开始」「栈与数字」。
 - 个人仓：同样从「项目概览」起，再加一页「架构」。
@@ -10,7 +10,7 @@
 
 站点：https://kk7041.github.io/year-2026/
 
-形态参考 [Pi Agent Desktop wiki](https://chasen-liao.github.io/pi-agent-desktop/wiki/#/1-xiang-mu-gai-lan)。不是 Spotify Wrapped。
+形态参考 [Pi Agent Desktop wiki](https://chasen-liao.github.io/pi-agent-desktop/wiki/#/1-xiang-mu-gai-lan)。
 
 ## 本地看
 

@@ -10,4 +10,4 @@ dashboard：`/pelican-test` 模型检测。官方画廊、厂商 Tab、半小时
 
 客服后台：北京发票、红冲、退款后重开剩余票、大客户充值单必须已支付。运营 MCP 加会话提示词点查。
 
-个人年终仓 `year-2026` 也是这个月：先拉 authenticated GraphQL，再按仓、基础设施、产品、时间线写文档站。不是 Wrapped。
+个人年终仓 `year-2026` 也是这个月：先拉 authenticated GraphQL，把这一年真正交出去的东西写成一份能读的记录。

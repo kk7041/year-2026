@@ -171,11 +171,18 @@ else:
         if needle not in all_md:
             errors.append(f"wiki pages missing {needle!r}")
 
+    numbers = (content_dir / "numbers.md").read_text() if (content_dir / "numbers.md").exists() else ""
+    for needle in ('id="calendar"', 'id="months"', 'id="weekdays"', 'id="repos"'):
+        if needle not in numbers:
+            errors.append(f"numbers.md missing {needle}")
     html = (ROOT / "index.html").read_text()
     if 'id="wiki-nav"' not in html:
         errors.append("index.html missing wiki sidebar")
     if "./wiki.js" not in html and "wiki.js" not in html:
         errors.append("index.html missing wiki.js")
+    js = (ROOT / "wiki.js").read_text()
+    if "hydrateCharts" not in js or "data.json" not in js:
+        errors.append("wiki.js missing calendar hydration")
 
 if errors:
     print("FAIL")

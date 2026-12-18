@@ -4,7 +4,8 @@ TBug 个人 2026 年终页。静态站，数据烘焙在 `data.json`。
 
 - 数字必须来自 GitHub GraphQL `contributionsCollection`（本人 token，含私有仓计数）。不要手改 `totals`。
 - 刷新数据后跑 `python3 check.py`。日历天数之和、按月、按星期必须等于 `totals.contributions`。
-- 页面是文档站，不是 Wrapped。左侧一级一个项目，该组第一篇必须是「项目概览」。
+- 页面是文档站。写作跟第一版落地页：一句总判断、学会了什么、阶段时间线。左侧一级一个项目，该组第一篇必须是「项目概览」。
+- 数字页要有日历、按月条、星期。数据仍来自 `data.json`，不要手改 totals。
 - 团队仓：一栏一个 `aicodewith-team/*` 仓库，二级「项目概览 / 快速开始 / 栈与数字」。
 - 个人仓：二级再加「架构」，写自己的设计，不贴密钥、内部 URL、聊天 ID。
 - 导航在 `content/wiki.json`，正文在 `content/*.md`。改完跑 `python3 check.py`。
