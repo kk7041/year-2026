@@ -1,4 +1,4 @@
-接手 `aicodewith-team/mergio-api` 时，最先需要建立的认知是：**虽然仓名带 Rust，但它不是中转站网关 `proxy_project_rust`。**
+接手 `aicodewith-team/mergio-api` 时，最先要分清的是：**它和 AICodeWith 中转站的 `proxy_project_rust` 虽然都用 Rust 编写，但两者不是同一个网关。**
 
 ### 日常开发与排查原则
 

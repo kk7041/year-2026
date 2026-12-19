@@ -8,7 +8,7 @@
 | 运行时 | Cloudflare Worker + Durable Object |
 | 沙箱 | Cloudflare Container |
 | 会话文件 | 独立 R2 桶，与公开素材 `assets.aicodewith.ai` 隔离 |
-| 日志 | SLS `aicodewith_agent` |
+| 日志 | SLS 项目 `aicodewith_agent`（SLS 名字带下划线，仓库名是 `aicodewith-agent` 带连字符，别搜错） |
 | 现网 | `agent.aicodewith.ai` |
 | 发版 | `scripts/deploy-api.sh`（不用 `wrangler`） |
 | 账号 | 产品 Cloudflare `tiny-meadow` |
@@ -22,4 +22,4 @@
 - **用脚本发版而不是裸跑 wrangler**：直接用 `wrangler` 容易在不知情时带出 Durable Object migration；需要新 DO 时再显式开启。
 - **账号与域名隔离**：全部走产品账号 `tiny-meadow`，避免个人 token 把私人入口写进产品 zone。
 
-协议永远向上兼容网关。`<<studio_refs>>` 是 Worker 剥块并强制注入参考图的协议块，不是给模型看的装饰。永远都是 agent。
+协议永远向上兼容网关。`<<studio_refs>>` 是 Worker 剥块并强制注入参考图的协议块，不是给模型看的装饰。永远都是 agent 去向上兼容网关，而不是让网关为了迁就 Agent 改接口行为。

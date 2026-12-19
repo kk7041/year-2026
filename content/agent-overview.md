@@ -29,4 +29,4 @@ Hibernation 默认开启。关掉它会把闲置会话的资源开销从按需�
 - **以为聊天记录在网站数据库里**：历史其实存在 Durable Object 自己的 SQLite 中；分享链接只存索引，正文在打开时现场投影，看到的是此刻的对话，不是冻在账本里的快照。
 - **以为图只要贴进对话模型就能看见**：Studio 参考图由 `dashboard` 塞进 `<<studio_refs>>`，Worker 剥块后强制注入工具参数。首尾帧走 `images`，角色参考走 `reference_images`，两边同发直接报错，绝不静默丢图。
 - **以为聊完就算扣过费**：Worker 不过钱，账本只认网关那一枪。
-- **以为合了 `main` 就上线了**：没有 cibot 自动推，合入 `main` 不等于 Worker 已发版；必须通过 `scripts/deploy-api.sh` 发布，运行日志统一进入 SLS `aicodewith_agent`。
+- **以为合了 `main` 就上线了**：没有 cibot 自动推，合入 `main` 不等于 Worker 已发版；必须通过 `scripts/deploy-api.sh` 发布，运行日志统一进入 SLS 项目 `aicodewith_agent`（注意这是日志项目名，仓库叫 `aicodewith-team/aicodewith-agent`）。

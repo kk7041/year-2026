@@ -1,4 +1,4 @@
-在 AICodeWith 的文档架构中，内容生产与站点渲染被刻意拆成了两半：`aicodewith-team/aicodewith_cms`（私有）只充当 Headless CMS 内容源，真正把页面渲染出来给开发者阅读的是独立的文档站仓库 `aicodewith_docs_studio`。2026 年里，这个仓库累计完成了 81 次 commit 和 36 个 PR，现网入口位于 `cms.aicodewith.ai`。
+在 AICodeWith 的文档架构中，内容生产与站点渲染被刻意拆成了两半：`aicodewith-team/aicodewith_cms`（私有）只充当 Headless CMS 内容源，真正把页面渲染出来给开发者阅读的是独立的文档站仓库 `aicodewith-team/aicodewith_docs_studio`（私有）。而本页讲的 CMS 仓库 `aicodewith-team/aicodewith_cms` 在 2026 年累计完成了 81 次 commit 和 36 个 PR，现网入口位于 `cms.aicodewith.ai`。
 
 五月，我们正式把内容源从 Sanity 迁移到 Payload；到了十月，又进一步拍板将文档站彻底独立部署。顺序上始终坚持「先发 CMS，再发文档站」——因为前端页面再漂亮，只要背后的内容源没站住，整套文档站就是一座空壳。
 

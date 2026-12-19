@@ -9,10 +9,10 @@
 | 现网地址 | `https://mcp.aicodewith.ai/mcp` |
 | 上游网关 | `https://api.aicodewith.ai`（Bearer 原样透传） |
 | 鉴权机制 | 网站 OAuth 签发 `source=mcp` 专用 Key（不占 5 把上限） |
-| 参数协议 | BeatAPI，以 `ai_models` 为真源；未知键直接拒绝并提示 |
+| 参数校验 | 通往上游 BeatAPI 的参数，以 `ai_models` 为真源；未知键直接拒绝并提示 |
 | 参考图字段 | `reference_images`（角色参考）与 `images`（首尾帧），互斥不可同发 |
 | 文件上传 | 生产 R2 `mcp_upload/`（与 `user_upload/`、`api_upload/` 隔离） |
-| 时长上限 | 按模型区分（`seedance-2.5` = 30，`happywan` = 50） |
+| 参考图上限 | 按模型区分（`seedance-2.5` = 30，`happywan` = 50）；片长上下限读 `video_studio.n` |
 | 日志系统 | SLS `aicodewith_agent`（过滤条件 `agent_kind: mcp`） |
 | 2026 统计 | 23 次 commit，13 个 PR |
 

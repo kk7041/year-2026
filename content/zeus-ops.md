@@ -23,7 +23,7 @@ Zeus 身上同时挂着两套定时调度系统，管的是不同的事，也存
 
 为了堵住这个口子，进程内部由 `src/agent-config-snapshot.ts` 维护了一份唯一的配置快照任务：在启动时、每分钟、检测到 `mcp` 或 `settings` 变更时，以及进程关机等待之前，都会把活配置——包括 `mcp`、`settings`、`schedules`、白名单和主题——备份到持久化卷里，**同时明确拒绝拷贝 `memory/` 目录**。飞书适配器自己不单独做快照；关机钩子赶在优雅等待前再写一次，就是为了确保哪怕最后挨了一记硬杀（`SIGKILL`），也不会把刚配好的 `mcp.json` 弄丢。
 
-标准发版必须走 `bin/zeus-release.py`：代码 commit 并推送到 `main` 后运行脚本，它会趁旧容器还活着，先调 `snapshot_runtime_config()` 把活配置落盘，再去触发 Dokploy 重建镜像。平时如果只改了 `dsh/` 里的网页插件，用 `zeus-apply-plugins` 直接做目录覆盖热更即可，不用惊动飞书进程。始终记住：代码合进 `main` 不等于现网已发；前端页面上了、定时任务没跑、Worker 没更新、Zeus 容器没重部署，是四种完全不同的「没上」。
+标准发版必须走 `bin/zeus-release.py`：代码 commit 并推送到 `main` 后运行脚本，它会趁旧容器还活着，先调 `snapshot_runtime_config()` 把活配置落盘，再去触发 Dokploy 重建镜像。平时如果只改了 `dsh/` 里的网页插件，用 `zeus-apply-plugins` 直接做目录覆盖热更即可，不用惊动飞书进程。始终记住：代码合进 `main` 不等于现网已发；前端页面没上、定时任务没跑、Worker 没更新、Zeus 容器没重部署，是四种完全不同的「没上」。
 
 无论怎么部署，运行时生效的配置目录永远是 `~/.zeus/agent`，镜像里的 `/app/agent` 只是初始模板；只要家目录里已经有了 `mcp.json`，就算环境变量指到了 `/app/agent` 也必须让路。启动脚本会刻意跳过记忆目录，正是为了不让十一月那次空模板盖掉记忆的事故重演。
 

@@ -11,7 +11,7 @@
 ## 2. 现网发版与历史变更边界
 
 - **不要在这里重建进程内 cibot**：十二月删掉自动审查、自动合 `main` 和自动发 Worker 的进程内 cibot，发生在 zeus 与现网 Worker 上，和本仓无关。
-- **现网发版纪律在 `aicodewith-agent`**：发现网 Worker 统一走 `scripts/deploy-api.sh`，不要直接跑 `wrangler`；且合入 `main` 不等于 Worker 已上线。
+- **现网发版纪律在 `aicodewith-agent`**：发布现网 Worker 统一走 `scripts/deploy-api.sh`，不要直接跑 `wrangler`；且合入 `main` 不等于 Worker 已上线。
 - **严禁密钥入仓**：无论旧仓还是现网仓，都不允许把密钥或凭据写进 Git。
 
 ## 3. 一条长期经验

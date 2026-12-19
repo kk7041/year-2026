@@ -17,7 +17,7 @@
 - **输入与输出**：只读浏览器本来就会下载的公开资源，最终交付必须是 `components/*.tsx`。Chrome DOM dump 只放进临时目录当比对证据。
 - **拒绝网页残骸**：“原样 / 别自己写”意味着保留原有的 hashed class、文案和动效，而不是用 `innerHTML` 硬挂一份 dump。粘贴进去的网页残骸点了没反应，用户会直接当成产品不可用。
 - **范围控制**：默认不做登录、真支付和真生成，除非用户明确点名。
-- **应对截断**：常见的截断不是“完全没包”，而是故意只下发具名页面 chunk 与缺少 source map 这两层。完整对照表放在 runtime，Next / Vite / Modern.js / Cloudflare 的分包图谱也都沉淀在 skill 里。
+- **应对截断**：常见的截断不是“完全没包”，而是故意只下发具名页面 chunk 与缺少 source map 这两层。完整对照表放在 skill 的运行时模块表里，Next / Vite / Modern.js / Cloudflare 的分包图谱也都沉淀在 skill 里。
 
 ## graft 为什么必须后做
 

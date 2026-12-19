@@ -19,6 +19,7 @@
 
 ### 5. 排障与发版经验
 
-- **「为什么说到一半停了」**：如果气泡里已经调了工具却中途停住，先去 SLS `aicodewith_agent` 看这一步是不是打满了 4096 token，通常不是 12 步硬停，也不是 400。
+- **「为什么说到一半停了」**：如果气泡里已经调了工具却中途停住，先去 SLS 项目 `aicodewith_agent`（注意是带下划线的日志项目名，仓库名是 `aicodewith-agent`）看这一步是不是打满了 4096 token，通常不是 12 步硬停，也不是 400。
 - **确认卡必须带 prompt**：没有 prompt 的确认卡会直接空跑。
-- **发版纪律**：合 `main` 不等于 Worker 已发。使用产品 Cloudflare 账号 `tiny-meadow` 走 `scripts/deploy-api.sh` 发布，不要直接跑 `wrangler` 以免默默带出 Durable Object migration，也不要用个人 token 发这个 Worker。永远都是 agent 去向上兼容网关。
+- **发版纪律**：合 `main` 不等于 Worker 已发。使用产品 Cloudflare 账号 `tiny-meadow` 走 `scripts/deploy-api.sh` 发布，不要直接跑 `wrangler` 以免默默带出 Durable Object migration，也不要用个人 token 发这个 Worker。
+- **向上兼容网关**：协议变更时永远由 Agent 适配网关，不让网关为 Agent 改 4xx 行为。
