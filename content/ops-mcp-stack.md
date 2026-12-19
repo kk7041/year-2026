@@ -1,19 +1,17 @@
-给运营 Agent 的眼睛。不是给用户的手，也不是改库的笔。点查是为了三分钟对上。全表扫会把生产拖死。
+# 技术栈与关键事实
 
-| | |
+`aicodewith-team/aicodewith-ops-mcp` 是运营 Agent 的「眼睛」：三分钟内通过精确点查定位问题，同时与写库权限和用户侧服务彻底隔离。
+
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/aicodewith-ops-mcp` |
-| 语言 | TypeScript |
-| 运行时 | 个人 Cloudflare 账号 Worker，不是产品账号 |
-| 库 | Hyperdrive `ops-pg`，生产只读。禁止全表扫，禁止任意 SQL |
-| 数组 | PG `{a,b}` 字面量，不要 JS 数组 |
-| 日志 | 美西 SLS 点查 |
-| 对象 | 运营 Agent，不给用户面 |
-| 不是 | 企微归档。那不在本仓 |
-| 闸门 | 排障只读；写生产走运营后台 JSON + diff |
-| 2026 commit | 12 |
-| 2026 PR | 3 |
+| 仓库 | `aicodewith-team/aicodewith-ops-mcp`（私有） |
+| 语言与运行时 | TypeScript / 个人 Cloudflare 账号 Worker（与 `tiny-meadow` 隔离） |
+| 数据库 | Hyperdrive `ops-pg`（生产只读，禁止全表扫描与任意 SQL） |
+| 数组参数 | 必须使用 PG 字面量 `{a,b}`，不可直接传 JS 数组 |
+| 日志系统 | 美西 SLS 精确点查 |
+| 服务对象 | 内部运营 Agent（不向外部用户开放） |
+| 不包含 | 企业微信归档（该能力位于 `wecom-mcp.tbug.cc`） |
+| 权限闸门 | 排障只读；写生产走运营后台 JSON 接口 + diff 确认 |
+| 2026 统计 | 12 次 commit，3 个 PR |
 
-个人账号是故意的。产品 Worker 管用户的手。运营点查是另一套入口、另一套钥匙。混进产品账号，发版会碰到用户会话。
-
-给运营只发门户地址。不要发上游 Bearer。看见了不等于可以改。
+**注意**：仅向运营提供门户地址（邮箱 OTP），不发上游 Bearer；看见了数据不等于可以修改数据。

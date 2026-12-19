@@ -1,18 +1,15 @@
-另一只手，另一份域。不要和出图绑在同一只 Worker 上。人看 URL 就该知道这只手干什么。
+# 技术栈与关键事实
 
-| | |
+`aicodewith-team/aicodewith-social-mcp` 是独立于生图 MCP 的另一只手，通过分仓、分域与独立发版保证协议与排障边界清晰。
+
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/aicodewith-social-mcp` |
-| 语言 | TypeScript |
-| 运行时 | Cloudflare Worker，无状态 |
-| 现网 | `https://social-mcp.aicodewith.ai/mcp` |
-| 上游 | `https://api.aicodewith.ai`，Bearer 原样转 |
-| Key | 和生图共用 `source=mcp`。网关按路径放行 |
-| OAuth | 在网站完成，不占五把上限 |
-| 失败 | HTTP 200 也可带 `{error}`。不要当成功 |
-| 2026 commit | 7 |
-| 2026 PR | 6 |
+| 仓库 | `aicodewith-team/aicodewith-social-mcp`（私有） |
+| 语言与运行时 | TypeScript / Cloudflare Worker（无状态） |
+| 现网地址 | `https://social-mcp.aicodewith.ai/mcp` |
+| 上游网关 | `https://api.aicodewith.ai`（Bearer 原样透传） |
+| 鉴权与放行 | 共用网站 OAuth 签发的 `source=mcp` Key（不占 5 把上限），网关按路径放行 |
+| 失败特征 | HTTP 200 响应体中也可能包含 `{error}`，不可将 200 直接视为成功 |
+| 2026 统计 | 7 次 commit，6 个 PR |
 
-分域是产品承诺，不是运维洁癖。绑在同一只 Worker 上，发版会互相拖，查错会拿错口。接反一次，工具名单还在，干的事已经换了。
-
-不要接到 `mcp.aicodewith.ai` 那只 Worker。不要接到 image worker。合 main 不等于 Worker 已发。
+**注意**：不要接到生图 Worker（`mcp.aicodewith.ai`）；合入 `main` 后需单独确认 Worker 发版。

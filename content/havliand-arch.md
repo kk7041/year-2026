@@ -1,23 +1,37 @@
-havliand_agent 是「终端里的编码 agent」发行版。后来的 zeus 把同一套 Pi 内核接到飞书和 Harness。Havliand 自己停在 CLI / 本地会话这一层。
+# Havliand_Agent 架构与演进
 
-人坐在终端前面。要读文件、改文件、跑命令、把一场长对话接下去。不要打开浏览器，也不要 @ 机器人。
+`havliand_agent`（仓库：`kk7041/Havliand_Agent`）是定位为「终端里的本地编码智能体」的发行版。它与后续的多通道系统共享 Pi 内核，但自身严格停留在 CLI 与本地会话这一层。
 
-交互式 TUI 或 print 模式。`@file` 把文件和图片挂到提示词。JSONL 会话能 resume / fork / clone / 树。自动或手动 compact。转向队列：模型在跑时还能塞 follow-up。
+## 核心能力与扩展机制
 
-多供应商、思考级别、用量和费用。导出 HTML 或 JSONL。读项目里的 `AGENTS.md` / `CLAUDE.md`。skill、prompt 模板、主题、包、TypeScript 扩展。
+开发者在终端中直接面向项目目录工作，系统提供以下能力：
 
-默认七件套：`read` / `write` / `edit` / `bash` / `grep` / `find` / `ls`。和后来 zeus 内核白名单同一批名字。
+- **双模式运行**：交互式 TUI 与脚本化 `print` 模式，支持通过 `@file` 将文件和图片挂载到提示词中。
+- **会话持久化**：基于 JSONL 的 `resume` / `fork` / `clone` 与树导航，支持自动或手动 `compact`，以及运行中的转向队列（follow-up）。
+- **工程集成**：支持多供应商切换、思考级别调节、用量与费用统计、导出 HTML 或 JSONL，并自动读取项目内的 `AGENTS.md` / `CLAUDE.md`。
+- **扩展体系**：支持 skill、prompt 模板、主题、packages 以及 TypeScript 扩展。
 
-编码 agent 的手要可预期。工具表做大，人会把「改这一仓」变成「什么都干」。扩展走 packages 和 TypeScript extension，不把内置表撑开。人少等的是「它到底会动哪几个文件」。账本这边还没有过钱，错的是仓库，不是余额。
+## 七件套工具边界
 
-一场对话一份 JSONL。resume 是接着写。fork / clone 是文件级分叉，不是 git worktree。人要的是「把这场对话另开一条」，不是「给这场对话另开一份仓库」。
+默认仅内置七个基础工具：`read`、`write`、`edit`、`bash`、`grep`、`find`、`ls`（与后续 `aicodewith-zeus` 的内核白名单一致）。
 
-这和后来 zeus Harness 每场对话一个 git worktree 不是同一件事。网页改仓要隔离工作树，合回去才算做完。终端改仓，人已经坐在那个目录里。
+编码智能体的「手」必须可预期。一旦把工具表无限制做大，使用者很容易把「修改当前仓库」泛化为「什么都让它干」。因此，所有额外能力都通过外部 `packages` 和 TypeScript 扩展加载，保持核心工具集的克制。
 
-长对话会 compact。不 compact，上下文会被旧轮次撑满，费用按「每轮都是新对话」往上走。模型在跑时还能排队转向，是因为人不会等一轮结束才改口。
+## 文件级会话 vs. Git Worktree
 
-七月先有 `kk7041/Havliand_Agent`。八月 `kk7041/zeus_crypto` 把内核接到 Telegram。十月 `kk7041/aicodewith-zeus` 独立建仓，通道换成飞书长连接、D1 记忆、Postgres 会话、Dokploy 发版。
+在 `Havliand_Agent` 中，一场对话对应一份 JSONL 文件：
 
-Havliand 仍是终端发行版。公开产品名 `havliand_agent`。不要把飞书适配器写回这个仓。内核可以共用。入口不能共用。
+- `resume` 是接着原文件继续写；
+- `fork` / `clone` 是文件级分叉，目的是把对话另开一条分支，而不是给代码另开一份仓库。
 
-人以为把三个仓并回去会少维护。并回去之后，终端发行版会背上群、网页、记忆、发版。CLI 不再是 CLI。三份仓，三张面。不要合并。
+这与后来 `aicodewith-zeus` Harness 中「每场对话分配一个隔离 `git worktree`」的设计不同：网页端远程改仓需要隔离工作树并在完成后合并回去；而在终端模式下，开发者本来就已经坐在当前项目目录里，无需多此一举。
+
+## 三仓分立的演进路线
+
+2026 年内核在不同入口的演进分为三个独立仓库：
+
+1. **7 月 — `kk7041/Havliand_Agent`**：确立终端 CLI / TUI 发行版。
+2. **8 月 — `kk7041/zeus_crypto`**：将内核接入 Telegram 机器人。
+3. **10 月 — `kk7041/aicodewith-zeus`**：独立建仓，接入飞书长连接、D1 记忆、Postgres 会话以及 Dokploy 发版。
+
+三份仓库对应三张交互面：**内核可以共用，入口不能共用**。如果强行将三者合并，终端发行版就会被迫背上群聊、网页、持久化记忆和发版逻辑，CLI 将不再纯粹。

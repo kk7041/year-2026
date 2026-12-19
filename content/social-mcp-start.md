@@ -1,17 +1,24 @@
-对外 origin 是 `https://social-mcp.aicodewith.ai/mcp`。不要接到生图 MCP 那个 Worker。
+# 快速上手与使用规范
 
-Agent 里生图打 `mcp.aicodewith.ai`，社媒打这个域。接反一次，工具名单还在，干的事已经换了。出图会去发帖。发帖会去出图。
+使用 `aicodewith-team/aicodewith-social-mcp` 时，请留意以下接入与排障要点：
 
-用户的 `sk-acw-` bearer 只转给 `https://api.aicodewith.ai`。不存、不打印。Worker 无状态，不过钱。人问「扣了多少」，仍去网关。这只手只转协议。
+## 1. 接入域名
 
-OAuth 授权在网站完成，和生图共用 `source=mcp` 的 Key，不占五把上限。网关按路径放行。
+- 社媒 MCP 对外地址为 `https://social-mcp.aicodewith.ai/mcp`。
+- 请勿与生图 MCP（`https://mcp.aicodewith.ai/mcp`）混接，接反后工具名单虽仍在，实际行为会完全错位。
 
-Key 能打 MCP，不等于能打每一条 MCP 路径。一把 Key 过了鉴权，仍可能在社媒这条路上被拒。不要把「连上了」当成「这条工具能跑」。
+## 2. 鉴权与路径权限
 
-失败也会 HTTP 200 带 `{error}`。不要把 error 字段当成功。客户端只看状态码会把失败当成一次「连上了」。
+- OAuth 授权在产品网站完成，与生图 MCP 共用 `source=mcp` 专用 Key（不占 5 把上限）。
+- 客户端携带 `sk-acw-` 作为 Bearer Token 请求 Worker，Worker 不保存、不打印，直接透传给 `https://api.aicodewith.ai`，计费由网关负责。
+- 网关按路径放行，「连上了 MCP」不等于所有社媒工具路径都已放行。
 
-人看见的是空结果，账本可能已经走了一枪，也可能根本没进网关。先读 error，再决定要不要重试。
+## 3. 错误处理
 
-查错先认域。URL 对了，再看路径。路径对了，再看 `{error}`。不要先去翻生图那份日志。两只手的失败长得不像。
+- **不要只看 HTTP 状态码**：失败请求也可能返回 HTTP 200 并携带 `{error}` 字段。
+- 遇到工具返回空结果或异常时，先读取响应体中的 `{error}`，再决定是否重试。
 
-合 main 不等于 Worker 已发。没有 cibot 自动推。发版看这只 Worker，不要跟着生图一起推。
+## 4. 排障与发版
+
+- 排查顺序：先确认域名，再确认请求路径，最后检查 `{error}`；不要去翻生图 MCP 的日志。
+- 合入 `main` 分支不等于 Worker 已发版（无 cibot 自动推），发版需单独确认本 Worker。

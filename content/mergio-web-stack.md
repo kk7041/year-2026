@@ -1,18 +1,19 @@
-密，是因为产品在换主场。栈要能托住 Agent，不是再托一套中转站。
+`aicodewith-team/mergio-web` 在 2026 年的高频迭代，源于产品重心向托管 Agent 平台的切换。这套技术栈的目标是稳住 Agent 的完整交互链路，而不是再搭一套 API 中转站。
 
-人进来是为了养一个能干活的 Agent。注册、onboarding、订阅、聊天必须在同一张面上讲清楚。协议另走 API。说明另走文档站。
+注册、onboarding、订阅与聊天工作区全部收拢在同一套前端界面中；底层协议交由独立 API 处理，产品文档则放在独立的文档站维护。
 
-| | |
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/mergio-web` |
-| 语言 | TypeScript |
-| 产品 | 托管能干活的 Agent |
-| 注册 | 之后必须 onboarding |
-| 订阅 | 入账不能重复发额度 |
-| 计费 | 流式断开时结算 |
-| staging | `dokploy.mergio.dev`，不是洛杉矶生产 |
-| 相邻 | API 在 `mergio-api`，文档在 `mergio-mintlify` |
-| 2026 commit | 300 |
-| 2026 PR | 134 |
+| 仓库 | `aicodewith-team/mergio-web` |
+| 主要语言 | TypeScript |
+| 产品定位 | 托管能干活的在线 Agent |
+| 注册链路 | 注册后必须完成 onboarding |
+| 订阅规则 | webhook 入账幂等，严禁重复发额度 |
+| 计费方式 | 流式输出在连接断开时自动结算 |
+| Staging 环境 | `dokploy.mergio.dev`（独立于洛杉矶生产环境） |
+| 关联仓库 | 后端 API 在 `mergio-api`，文档在 `mergio-mintlify` |
+| 2026 年提交 | 300 次 commit / 134 个 PR |
 
-不要和 AICodeWith 混部署、混域名、混租户。公开仓 Hermes 是运行时上游，不是主站产品。
+### 边界说明
+
+不与 AICodeWith 混用部署、域名与租户；公开仓库 Hermes（`NousResearch/hermes-agent`）仅作运行时上游，不属于主站自研代码。

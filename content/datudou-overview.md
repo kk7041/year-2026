@@ -1,31 +1,25 @@
-大土豆也不是用户产品。和浩用同一思路：Agent 要伸手，先读说明书。
+# 项目概览
 
-人看不见这个仓。看见的是 Agent 按说明书做出来的页。
+`aicodewith-team/aicodewith-datudou-skill` 与浩用 skill 一脉相承：它同样不是面向最终用户的独立产品或网站，而是给 Agent 读的**可复用技能集（Agent Skills）**。用户看不见这个仓库，真正呈现在用户面前的，是 Agent 读完说明书后按规范搭建出来的页面。
 
-它干什么。
+仓库为私有 TypeScript 项目，2026 年累计 3 次 commit、1 个 PR。它切下的第一刀非常具体——**工具集成 SEO 引流页**：用户需要一张能被搜索引擎抓到、能承接流量的公开页，而 Agent 需要一套清晰步骤，知道怎么把工具接到这张页上，同时不把任何内部流程泄露进公开文案。
 
-给 Agent 的技能集。可复用的步骤，不是独立站。描述里写过第一刀：工具集成 SEO 引流页。人要的是那张能被搜到的页。Agent 要的是怎么把工具接到那张页上，而不把内网步骤写进公开文案。
+## 为什么要单独建一栏
 
-仓：`aicodewith-team/aicodewith-datudou-skill`（私有）。TypeScript。这一年 3 次 commit、1 个 PR。
+1. **不同外部系统与语言栈不能混装**：浩用 skill（`haoyong-skill`）是 Python，大土豆 skill（`aicodewith-datudou-skill`）是 TypeScript。如果把两套外部系统的操作手册塞进同一个包里，Agent 在执行时很容易拿错工具，轻则把 SEO 引流页写成内部操作步骤，重则对着错误的环境打真实数据。
+2. **提交少是为了口径稳**：很多人看到一年只有 3 次 commit 会以为是半成品。但对 Agent 技能说明书来说，高频改口径反而是灾难——手册一周变三次，Agent 就会拿着旧步骤去够新接口。提交克制，恰恰说明接口规范与生成口径已经收稳。
 
-为什么单独一栏。
+## 模块边界与「四个易混名字」
 
-浩用是 Python。大土豆是 TypeScript。外部系统不同，说明书不能混装。混装一次，Agent 会拿错手。拿错手，就会对着错误的环境打真实数据，或者把 SEO 页写成后台步骤。
+`aicodewith-datudou-skill` 只进 Agent 的技能目录，不进用户控制台，也不进客服后台，且严禁在仓内保存任何密钥。因为仓库名带有 `aicodewith-` 前缀，团队里最容易把它和另外三个名字搞混，排查或接入前务必分清：
 
-提交很少，是因为说明书不该每周改口径。改多了，Agent 会用旧手去够新口。少不是闲着，是口径要稳。
+- **`aicodewith-datudou-skill`**（本仓）：大土豆 Agent 技能说明书，首批覆盖工具集成 SEO 引流页。
+- **`aicodewith-agent`**（连字符）：现网正在跑的 Agent Chat Cloudflare Worker，是真正执行对话与工具调用的「手」。
+- **`aicodewith_agent`**（下划线）：早期 Python 试手旧仓，已停用，不是现网路径。
+- **SLS `aicodewith_agent`**：阿里云美西日志服务的 LogStore 名称，用来查会话和工具日志，不是代码仓库。
 
-模块是什么意思。
+## 常见误区
 
-skill 进 Agent 技能目录，不进用户控制台，不进客服后台。仓名带 `aicodewith-`，不要读成 Agent Chat 的 Worker。Worker 是 `aicodewith-agent`。旧 Python 仓是 `aicodewith_agent`。日志名也叫 `aicodewith_agent`。四个名字里，只有连字符那份是现网手。
-
-第一刀是工具集成 SEO 引流页。这不是再做一份 dashboard。dashboard 是人碰到的面。这里是手碰到外部系统时要读的步骤。密钥不进这个仓。
-
-人以为发生了什么。
-
-人以为仓名带 aicodewith 就是 Agent Chat。Agent Chat 的手在 Worker。这里只是一份说明书。
-
-人以为 3 次 commit 就是半成品。说明书不该每周改。改多了，手会用旧步骤去够新口。
-
-人以为 SEO 引流页是独立站。独立站会变成又一份产品面。这里只要可复用的步骤，让 Agent 能做出那张页。
-
-感性逻辑。提交很少，是因为说明书不该每周改口径。手要稳，先让用法稳。
+- **以为仓名带 `aicodewith` 就是 Agent Chat 后端**：Agent Chat 的执行层在 `aicodewith-agent` Worker，本仓只是一份技能说明书。
+- **以为 SEO 引流页意味着再造一个独立站**：独立站会演变成又一套需要长期维护的产品控制台；本仓只沉淀可复用的标准步骤，让 Agent 能稳定产出符合规范的引流页。
+- **以为 3 次 commit 代表项目搁置**：技能手册追求的是长期稳定可复用，让手稳的前提是先让用法稳下来。

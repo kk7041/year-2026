@@ -1,47 +1,40 @@
-人以为「自动路由」会按消息挑模型、挑渠道。实际只有一条环境路由。网页能打开，是一层免 token 转发，不是 Traefik 巧合。
+很多人听到「自动路由」，第一反应是管家会看你这句话难不难，自动挑一个最便宜或者最聪明的渠道。实际恰恰相反：Zeus 底层只有一条由环境变量定死的通道，不会按消息动态切渠道。而网页工作台之所以不用输密码就能直接打开，也不是运维忘了开鉴权，而是门口站着一层自动补凭证的转发代理。
 
 ![一条环境路由，一层免 token 转发](figures/zeus-route.svg)
 
-## 环境路由
+## 一条固定通道，不按消息选渠道
 
-`src/kernel/model-route.ts` 是飞书、CLI、网页共用的那一份。真源是 `ZEUS_PROVIDER` / `ZEUS_MODEL` / `ZEUS_BASE_URL` / `ZEUS_API_KEY`。`DEEPSEEK_BASE_URL` 和 `DEEPSEEK_API_KEY` 只是别名，`ZEUS_*` 赢。全空缺省：`zeus-proxy` / `deepseek-v4-pro`。
+飞书、终端和网页共用同一套路由解析逻辑，写在 `src/kernel/model-route.ts` 里。它只认环境变量：`ZEUS_PROVIDER`、`ZEUS_MODEL`、`ZEUS_BASE_URL` 和 `ZEUS_API_KEY`。历史遗留的 `DEEPSEEK_BASE_URL` 与 `DEEPSEEK_API_KEY` 只是别名，一旦配了 `ZEUS_*` 就以 `ZEUS_*` 为准；如果全都留空，默认回落到 `zeus-proxy` 和 `deepseek-v4-pro`。
 
-飞书固定用启动时解析出的那条，不按轮换。网页聊框的 `model/selection` 每轮只盖 **model id**。不能换 provider，不能换 base URL。人以为换模型等于换中转站。只换名字。
+飞书机器人在启动那一刻就把通道锁死了，跑起来之后不会每轮换路。网页聊框虽然提供了模型下拉框（`model/selection`），但每次切换覆盖的**仅仅是模型名字（model id）**，并不能更换背后的供应商，也不能改请求地址。不少人以为在网页下拉框里换个模型等于换了一家中转站，其实走的还是同一条管子，只是换了个点菜名。
 
-不要在 `zeus-proxy` 上写路由级 `reasoning:`。pi-ai 会把它套到每一个模型。`reasoningEfforts: false` 的 Flash / Haiku 会 `UNSUPPORTED_REASONING_EFFORT`。思考档只写在各模型自己的 `reasoningEfforts` 里，选择器自选。
+这里还有一条血泪教训：绝对不要在 `zeus-proxy` 这一层写全局的 `reasoning:` 配置。底层的 `pi-ai` 库会把路由级配置硬套给名下所有模型，结果像 Flash、Haiku 这类本身不支持深度思考档位（`reasoningEfforts: false`）的模型就会直接报错 `UNSUPPORTED_REASONING_EFFORT`。正确的做法是把思考档位写在每个模型各自的声明里，让选择器按模型能力自己挑。
 
-### `src/kernel/model-params.ts`
+模型的基础生成参数放在 `bin/model-params.json`，由 `src/kernel/model-params.ts` 读取。飞书和终端共用这份配置，默认单轮最大输出 `maxTokens` 为 8192、关闭思考模式，只有显式开了 `ZEUS_REASONING` 才打开思考。网页端则不读这份文件，直接用自己 profile 里的 `defaultMaxTokens`。这纯粹是参数配置，和选渠道没有关系。
 
-数字在 `bin/model-params.json`。飞书 / CLI 读这份：默认 `maxTokens` 8192、思考关。`ZEUS_REASONING` 才开思考。网页不读这份 json，用 profile 里的 `defaultMaxTokens`。这不是路由。不选渠道。
+入口配置 `src/config.ts` 也严格遵守单一真源原则：飞书的供应商、模型和地址全部来自 `model-route`，而 Harness 模板、`agent/settings.json` 以及 `dsh/profile-web/cordis.patch.yml` 必须保持同一套字面量，避免有人在网页兜底逻辑里偷偷硬编码出第二套生产地址。
 
-### `src/config.ts`
+## 网页为什么能直接打开
 
-飞书 bot 的 provider / model / 地址全走 `model-route`。Harness 模板、`agent/settings.json`、`dsh/profile-web/cordis.patch.yml` 必须同一套字面量。不要在网页回退里写第二套生产 host。
+DeepSeek Harness 启动后会生成一颗本次进程专属的随机启动凭证（launch token），浏览器访问首页时必须带着合法 Cookie，或者在网址后面拼 `?token=...` 才能进门。普通人打开 `harness.tbug.cc` 时手里显然没有这颗随机 token，为了省去每次重启都去翻容器日志抄链接的麻烦，前面挡了一层免 token 转发代理 `dsh/dsh-web-proxy.js`。
 
-## 免 token 转发
+这层代理非常克制，只对首页 `GET /` 动手脚：请求进来先原样往后转，**只有后端明确返回 401 未授权时**，代理才去容器日志里捞出最近一次生成的 token 重新发一遍请求。其他所有 HTTP 接口和 WebSocket 长连接都原样透传，既不篡改 Host 和 Origin，也不乱动 Cookie。所以网页并不是关掉了鉴权，而是代理替你完成了第一次拿凭证的动作。
 
-### `dsh/dsh-web-proxy.js`
+代理里还藏着两个解决浏览器死循环的巧思。第一，后端验完 token 种下 Cookie 后，会返回一个 `303` 重定向指向相对路径 `Location: ./`。如果直接把这个 303 原封不动扔给 Chrome，浏览器会把 `./` 当成当前网址反复跳转陷入死循环；所以代理必须自己把 303 吞下来，带上刚拿到的 `Set-Cookie` 再请求一次 `/`，最后把完整的 `200` 网页连同这颗 Cookie 一起交还给浏览器。第二，容器重启后，浏览器里往往还留着上一代进程种下的旧 `dsh-auth-*` Cookie，带着过期 Cookie 去换新 token 会一直撞 303，因此代理请求首页前会先把这颗旧 Cookie 剥干净。
 
-dsh 首页只认 cookie 或 `?token=<本次进程 launch token>`。浏览器自己拿不到 token。代理只对首页 GET `/` 动手：先原样透传；**只有上游 401** 才从日志里读最近一次 token 重发。其余 HTTP 和 WebSocket upgrade 原样透传。不改 Host / Origin / Cookie。
+整个拉起顺序由启动脚本 `dsh/dsh-web.sh` 串起来：先用初始化脚本写好配置，再启动 `dsh web`，盯着日志直到看见 `token=` 出现，最后才把代理端口放出来对外服务。公网流量打到的是这层代理，而不是直接裸连后端。
 
-必须自己吃 303。dsh 种 cookie 后回 `Location: ./`。Chrome 把 `./` 当成同一个 URL，直接回给浏览器就是死循环。代理带上 `Set-Cookie` 再 GET `/`，把 200 HTML 和外加那颗 cookie 交给浏览器。重启后浏览器还带着旧 `dsh-auth-*`。带坏 cookie 去换 token 会一直 303。首页先剥掉再请求。
+## 启动时把配置写回工作盘
 
-### `dsh/dsh-web.sh`
+容器每次重启，初始化脚本 `dsh/seed-dsh-home.sh` 都会把镜像里备好的 profile 模板覆盖写进 `$DSH_HOME/profiles/web`，保证哪怕持久化卷是空的也能立刻跑起来。它会按 `ZEUS_BASE_URL` → `DEEPSEEK_BASE_URL` → 默认值的优先级，替换掉配置里的第一处 `baseURL` 以及默认模型，并根据 `ZEUS_HMR` 决定要不要开热更新。但它不会去重写整个模型目录，更不会按消息内容动态选模型。
 
-先 `seed-dsh-home.sh`，再起 `dsh web`，等日志出现 `token=`，再起代理。公网看到的是代理口，不是 dsh 自己那一层。人以为 `harness.tbug.cc` 能开是因为关了鉴权。鉴权还在。少的是浏览器拿不到的那一颗进程 token。
+此外，仓库里虽然还留着旧文件 `dsh/zeus-harness/pi-model.js`，但网页端早已切到官方的 `agent-loop`，不再经过这份旧映射。如果以后遇到网页切模型不生效，应该直接查官方的 `selection` 状态和 profile 里的模型列表，别再对着旧文件白忙活。
 
-## 启动时重写 profile
+## 中转抖了只重试，不换上游
 
-### `dsh/seed-dsh-home.sh`
+中转站偶尔会断流或限流，飞书和网页各自有一套重试机制，但它们都只是「原地再试一次」，不会偷偷帮你切到别的供应商：
 
-每次启动把烤盘 profile 覆盖到 `$DSH_HOME/profiles/web`。named volume 可空。用 env 改第一处 `baseURL`，以及默认模型的 provider / model。优先级：`ZEUS_BASE_URL` → `DEEPSEEK_BASE_URL` → 缺省。另按 `ZEUS_HMR` 写 hmr。不重写模型目录。不按消息选模型。
+- **飞书与终端**（`src/kernel/proxy-retry.ts`）：重试次数不封顶，直到成功或者用户手动打断为止。它靠匹配报错**文案**来做决定——断流、429、5xx、服务繁忙都继续重试，并在飞书气泡里如实报「中转站断开，第 N 次重试」；但遇到余额不足、鉴权失败、内容审核或上下文超长，就会立刻报错停手，不浪费时间。
+- **网页端**（官方 `@deepseek-ai/dsh-llm-retry`）：靠提供方返回的错误 **code** 来分类，在不额外指定策略时默认最多只重试 5 次，并不会无限轮询。仓库里的 `dsh/zeus-harness/proxy-retry.js` 只是给内核用的薄封装，网页循环根本不走它。
 
-网页循环是官方 `agent-loop`。`dsh/zeus-harness/pi-model.js` 还在仓里，网页不再接。换模型不生效，先看官方 selection 和 profile 目录，不要去改那份旧映射。
-
-## 中转重试不是换路
-
-飞书 / CLI 走 `src/kernel/proxy-retry.ts`。重试次数不封顶，用户 abort 才停。按**文案**分：断流、429、5xx、busy 可重试；额度、鉴权、审核、上下文超长立刻失败。飞书气泡写「中转站断开，第 N 次重试」。
-
-网页走官方 `@deepseek-ai/dsh-llm-retry`。按提供方 **code** 分。省略策略时最多 5 次，不是无限轮询。`dsh/zeus-harness/proxy-retry.js` 只是 kernel 薄导出，网页循环不用它。
-
-人以为网页也会一直重试。默认不会。人以为两套分类器一样。一套吃字符串，一套吃 code。中转抖了就重试，不是换路上游。
+记住这两套机制的差别，就能避免两个常见误会：网页端默认不会像飞书那样无限重试，而且两边的错误判定标准一个看文字、一个看错误码，并不完全一致。

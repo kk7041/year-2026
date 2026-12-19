@@ -1,18 +1,17 @@
-栈的选择就是过钱的选择。热路径用 Rust，是因为每一毫秒都在记账。Redis 必须和账本同机，是因为限流假活比限流失败更危险。
+网关技术栈的每一项选择，本质上都是围绕「过钱稳定性」做出的取舍。热路径之所以全面采用 Rust，是因为这里的每一毫秒都在实时记账，容不得浮点精度误差或同步阻塞；而 Redis 必须与生产账本部署在同一台机器上，则是因为跨网限流一旦超时就会出现「假活」，这比限流本身失败还要危险。
 
-| | |
+| 维度 | 选型与说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/proxy_project_rust` |
-| 前身 | Node 中转仍叫 `proxy_project`。现网热路径是这份 Rust |
-| 语言 | Rust + axum |
-| 账本 | 生产 PG `claude_code` |
-| 限流 / 鉴权缓存 | 同机 TCP Redis。`apk:{key_hash}`。不要 Upstash |
-| 测库 | `test_claude_code` |
-| 日志 | SLS `proxy_project` |
-| 协议 | Claude Messages，GPT Responses，Gemini 原生 |
-| 2026 commit | 131 |
-| 2026 PR | 71 |
+| 代码仓库 | `aicodewith-team/proxy_project_rust`（私有） |
+| 前身演进 | 早期 Node 中转服务名为 `proxy_project`，现网热路径已全面切换为 Rust 实现 |
+| 核心语言与框架 | Rust + axum |
+| 资金账本 | 生产 PostgreSQL 数据库 `claude_code` |
+| 限流与鉴权缓存 | 同机部署的 TCP Redis，缓存键为 `apk:{key_hash}`（严禁使用 `UPSTASH`） |
+| 测试数据库 | 独立测试库 `test_claude_code` |
+| 运行日志 | SLS 日志库 `proxy_project` |
+| 支持协议 | Claude Messages、GPT Responses、Gemini 原生协议 |
+| 2026 年产出 | 131 次 commit，71 个 PR |
 
-为什么这些行要在。账本和限流拆开，是因为并发 429 发生在进渠道之前，CRL 本来就不会有那一行。测库单独写，是因为测上游不该动生产余额。日志单独进 `proxy_project`，是因为人丢 `req_` 不该去翻页面 SLS。
+这套基础设施之所以刻意做物理与逻辑上的拆解，背后都有明确的排障与安全边界：把限流槽和生产账本拆开，是因为并发触发 429 发生在进入渠道之前，渠道请求日志（CRL）里原本就不会出现这行记录；把测试库 `test_claude_code` 独立出来，是为了保证测试上游连通性时绝对不会误动生产用户的余额；把网关日志单独收拢进 SLS 的 `proxy_project`，则是为了让排查 `req_` 请求 ID 的同学不必去翻前端页面的日志库。
 
-Agent 适配这些口，网关不为 Agent 改 4xx。永远都是 agent 去向上兼容网关层。
+在上下游协作上，团队同样划定了清晰的边界：网关只负责把协议与账务守住，不为了迎合上层应用去修改全局 4xx 逻辑——永远都是 agent 去向上兼容网关层。

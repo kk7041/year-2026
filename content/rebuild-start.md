@@ -1,13 +1,22 @@
-先 rebuild，再 graft。不要在 rebuild 过程中改自己的产品仓。预览还没站住就接接口，会把半截 dump 推进现网。
+## 两步口令，不要并成一句
 
-把线上 URL 丢给 agent，说「扒下来 / 还原前端 / 本地跑这个站」走 rebuild。指着本地预览说「接到我们的页面 / 移植 UI」走 graft。两句话不要并成一句。
+整套工作流必须严格遵守**先 rebuild，再 graft** 的顺序。绝对不要在 rebuild 过程中直接去改自己的产品仓——本地预览还没站稳就急着接接口，只会把半截 dump 推进现网。
 
-安装入口是公开的：`npx skills add kk7041/frontend-rebuild-skills --all`。这不是克隆私有仓库，也进不了别人服务器。GitHub 和 source map 往往没有，没有就继续读压缩包。
+- **触发 rebuild**：把线上 URL 丢给 agent，说“扒下来 / 还原前端 / 本地跑这个站”。
+- **触发 graft**：指着已经跑起来的本地预览，说“接到我们的页面 / 移植 UI”。
 
-常见截断不是「完全没包」，是两层：故意只下有名字的页面 chunk；无 source map。完整对照表在运行时模块表里。Next / Vite / Modern.js / Cloudflare 的包图写在 skill 的对照页。
+## 安装与前置认知
 
-交付必须是 React 组件。Chrome dump 的 innerHTML 不是预览。用户说「原样」= 保留 hashed class、文案、动效。不做登录、真支付、真生成，除非用户点名。
+公开安装命令：
 
-人以为粘贴 innerHTML 就是还原。点了没反应，会当成产品不可用。人以为 rebuild 过程中就能改自己的产品仓。预览还没站住就接接口，会把半截 dump 推进现网。
+```bash
+npx skills add kk7041/frontend-rebuild-skills --all
+```
 
-学到的：公开页还原，是为了人走进来的那一屏还能认。交付必须是组件。没有源码、没有 source map 时，继续读浏览器本来就会下的包。
+这套 skill 只读取浏览器访问公开页时本来就会下载的资源，不是克隆私有仓库，也进不了别人服务器。目标站点往往没有公开 GitHub 和 source map，遇到这种情况直接继续读压缩包即可。
+
+## 截断处理与交付底线
+
+- **两层常见截断**：不是“完全没包”，而是站点故意只下发有名字的页面 chunk，以及无 source map。完整对照表在运行时模块表里，Next / Vite / Modern.js / Cloudflare 的包结构对照也写在 skill 的对照页中。
+- **交付必须是 React 组件**：Chrome dump 的 `innerHTML` 不算预览。粘贴进去的网页残骸点了没反应，用户只会当成产品不可用。
+- **“原样”的标准**：保留 hashed class、文案与动效，且组件真实可点击。除非用户明确点名，否则不做登录、真支付和真生成。

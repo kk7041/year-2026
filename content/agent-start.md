@@ -1,15 +1,24 @@
-浏览器连的是 Worker，不是控制台。WebSocket 走会话路径，token 放在 subprotocol，不进 URL。人把分享链接丢到群里，链接里不会出现 Key。管理口带 Origin 直接 403。
+这一页写给接手 `aicodewith-team/aicodewith-agent`（`agent.aicodewith.ai`）的人：一条对话请求怎么从浏览器走到 Worker、接上工具和设备，以及出问题时先查哪里。
 
-登录后从 dashboard 进 Agent Chat。界面在控制台，手在 `agent.aicodewith.ai`。装 skill、改文件、生图、接设备，都从这场对话出去。钱仍打网关。Worker 不过钱。
+### 1. 登录与 WebSocket 连接
 
-会话不写网站 Postgres。历史在 Durable Object 自己的 SQLite。分享链接只有索引，正文现场投影。dashboard 分享写口不要再写库。人打开分享页看到的是此刻的对话，不是冻在账本里的快照。
+用户从 `dashboard` 登录后进入 Agent Chat。账户充值、开票、返现等控制台弹窗依然走 `DialogShell`，Worker 不过钱。浏览器直连 Worker 的会话 WebSocket，鉴权 token 放在 subprotocol 里，不进 URL——这样用户把分享链接发到群里时，链接里不会带上 Key。管理接口只要带 `Origin` 请求头就会直接返回 403。
 
-Studio 参考图也经过这里。dashboard 把 URL 塞进 `<<studio_refs>>`，Worker 剥块后强制注入工具参数。只写在用户文本里，模型会假装没看见。首尾帧走 `images`，角色参考走 `reference_images`。两边同发直接报错，不静默丢。
+### 2. 会话存储与分享投影
 
-GitHub 插件走官方远程 MCP。登录 OAuth 和插件 OAuth 是两套 client。社媒打 `social-mcp.aicodewith.ai`，生图打 `mcp.aicodewith.ai`，不要接反。接反了，社媒会去出图，出图会去发帖。
+对话历史不写网站 Postgres，而是存在 Durable Object 自己的 SQLite 里。分享链接只保存索引，正文在访问时现场投影，因此控制台的分享写口不要再往 Postgres 写快照；别人打开分享页看到的，就是这一刻的实时对话。
 
-设备连接器公网只留兑换和 WebSocket。带 Origin 或带 query 一律拒绝。写文件、跑命令、浏览器动作先出网页批准卡。Explore / Studio 不挂设备。人说「帮我改电脑上的文件」，必须先点头。
+### 3. Studio 参考图与 MCP 路由
 
-人说「为啥停下来了」，先看是不是该步打满 4096。那不是 12 步硬停，也不是 400。气泡里已经调了工具、还停，优先看这一条。
+- **参考图强制注入**：`dashboard` 把参考图 URL 塞进 `<<studio_refs>>`，Worker 剥块后强制写入工具参数（只写在用户文本里，模型会假装没看见）。首尾帧走 `images`，角色参考走 `reference_images`，两边同时传会直接报错，不静默丢图。
+- **MCP 地址别接反**：GitHub 插件走官方远程 MCP，登录 OAuth 和插件 OAuth 是两套独立的 client；社媒走 `social-mcp.aicodewith.ai`，生图走 `mcp.aicodewith.ai`。接反了，社媒会去出图，出图会去发帖。
 
-学到的：没有 prompt 的确认卡会空跑。发版不要默默带 Durable Object migration。要上新 DO 才显式开。合 main 不等于 Worker 已发。产品账号 `tiny-meadow`，不要用个人 token 发这个 Worker。永远都是 agent 去向上兼容网关。
+### 4. 本机设备连接器
+
+设备连接器在公网上只保留兑换与 WebSocket 入口，带 `Origin` 或带 query 的请求一律拒绝。写文件、跑命令、浏览器动作必须先弹出网页批准卡，用户确认后才执行；Explore / Studio 场景不挂载本机设备。
+
+### 5. 排障与发版经验
+
+- **「为什么说到一半停了」**：如果气泡里已经调了工具却中途停住，先去 SLS `aicodewith_agent` 看这一步是不是打满了 4096 token，通常不是 12 步硬停，也不是 400。
+- **确认卡必须带 prompt**：没有 prompt 的确认卡会直接空跑。
+- **发版纪律**：合 `main` 不等于 Worker 已发。使用产品 Cloudflare 账号 `tiny-meadow` 走 `scripts/deploy-api.sh` 发布，不要直接跑 `wrangler` 以免默默带出 Durable Object migration，也不要用个人 token 发这个 Worker。永远都是 agent 去向上兼容网关。

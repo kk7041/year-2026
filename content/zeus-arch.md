@@ -1,45 +1,47 @@
-三种入口，两套循环，两份真源。人从哪进来，走哪一层。回不回得去飞书，是产品口径。
+Zeus 的整体骨架可以用三句话概括：三种入口接人，两套循环干活，两份数据库各自守住真源。人从哪里进来，就决定消息走哪一层；而网页端能不能把消息写回飞书，则是预先定好的产品边界。
 
-模型走同一条环境路由。网页入口是免 token 代理。细节在「转发 / 自动路由」。侧栏插件和 worktree 在「网页壳」。日程和发版在「运行时」。
+模型怎么走通道、网页为什么能免输 token 打开，细节放在「转发 / 自动路由」一页；网页侧栏插件和隔离工作树在「网页壳」一页；定时任务和发版流程在「运行时」一页。这一页只讲清楚入口分流和核心大脑怎么搭。
 
 ![zeus 三种入口两套循环](figures/zeus-arch.svg)
 
-飞书和 CLI 共用 Pi 内核。网页走官方 `agent-loop`。对话都进 `zeus_sessions`。教训只进 `zeus_memory`。禁止第二份 `createAgentSession`、第二份 prompt / d1-memory / proxy-retry。运行时不要读 `/app/agent`。
+从引擎上看，飞书和终端共用轻量的 Pi 内核，网页端则直接运行 DeepSeek Harness 官方的 `agent-loop` 对话循环。无论从哪边聊，对话记录统一沉淀进 Postgres 数据库 `zeus_sessions`，提炼后的长期教训只进 Cloudflare D1 数据库 `zeus_memory`。架构上严禁在仓里复制出第二套会话创建逻辑、第二套提示词拼装、第二套记忆同步或第二套重试器，也严禁在运行时直接去读镜像模板目录 `/app/agent`。
 
-## 入口
+## 三种入口怎么接人
 
-### 飞书
+### 飞书：长连接接单，动态查名单
 
-Dokploy 项目 `tbug_zeus`。`src/feishu-receive.ts` 吃长连接事件。普通群要 @，话题群 `AWC_问题` 不 @ 也回。私聊全收。去重 2000 条 message id。白名单每次消息重读文件和环境变量，改名单不用重启。未授权的人收到自己的身份标识，须是本应用的 open_id。对话走飞书长连接，不走公网 Webhook。
+飞书机器人跑在 Dokploy 项目 `tbug_zeus` 里，由 `src/feishu-receive.ts` 负责接入飞书的长连接事件，不需要在公网暴露 Webhook 地址。收到消息后，普通群必须 `@` 机器人才会响应，唯独问题反馈话题群 `AWC_问题` 不用 `@` 也会自动接话，私聊则全部接收。为了防止飞书网络抖动重推，入口会在内存里记住最近 2000 条消息 ID 做去重。权限白名单每次来消息时都会实时重读本地文件和环境变量，增删人员不用重启服务；如果未授权的人来搭话，机器人会直接回复对方在本应用里的身份标识（`open_id`），方便管理员核对加白。
 
-### 终端
+### 终端：独立容器，自带定制命令
 
-entrypoint 闲置，SSH 进 `agnet` 再跑 `zeus`。宿主机没有这命令。`bin/zeus` 是打过补丁的 pi 二进制。口号补丁在 `patch-pi-brand.py`，mise 升级会盖回去，每次启动再打一次。
+命令行模式跑在另一只 `agnet` 容器里，容器启动后默认处于闲置状态，等人 SSH 进去后直接敲 `zeus` 开启交互，宿主机上并没有这个命令。`bin/zeus` 本质上是打过品牌补丁的 `pi` 可执行程序；因为包管理工具 `mise` 升级时会把补丁覆盖掉，所以每次启动都会用 `patch-pi-brand.py` 自动再补一次。
 
-### 网页
+### 网页：同容器共存，单向看飞书
 
-同一只飞书容器里的 Harness，浏览器打开 `harness.tbug.cc`。能看见飞书那场，不能把网页那场写回去。首页能开，靠 `dsh-web-proxy` 在 401 时补 launch token。
+浏览器打开 `harness.tbug.cc` 进入的网页工作台，和飞书机器人住在同一只容器里。首页之所以不用手动输凭证就能直接打开，靠的是前面挂着的代理 `dsh-web-proxy` 在遇到 401 拦截时自动补上启动 token。在网页侧栏里可以看到飞书上的对话记录，但不能把网页里的新对话反向写回飞书。
 
-## 内核
+## 核心大脑：Pi 内核与工具节制
 
-### `src/kernel/session.ts`
+### 统一会话工厂
 
-飞书和 cron 开 Pi 会话。`createZeusRuntimeSession` 调 Pi 建会话。CLI 是独立 `pi` 二进制，配置目录同一份 `~/.zeus/agent`。网页不走这里。`session.prompt` 包一层 `withZeusMemory`。MCP 工厂必挂。loader reload 失败只打 `session continues`。
+飞书消息和定时任务要开对话时，都会通过 `src/kernel/session.ts` 里的 `createZeusRuntimeSession` 去拉起 Pi 会话；终端命令行虽然是独立的 `pi` 进程，但读取的是同一份配置目录 `~/.zeus/agent`；只有网页端走官方循环，不经过这里。每次调用 `session.prompt` 发言前，内核都会自动套上一层 `withZeusMemory` 锁来同步长期记忆，并且强制挂载 MCP 工具工厂。就算热重载配置时偶尔失败，进程也只会记一条 `session continues` 日志继续服务，不会把正在进行的对话直接崩掉。
 
-系统提示走 `buildZeusSystemPrompt(surface)`。附录按飞书 / CLI / 网页换。改 `agent/APPEND_SYSTEM.md` 不会进会话。身份和闸门写在内核 prompt。
+系统提示词由 `buildZeusSystemPrompt(surface)` 按场景动态拼装，飞书、终端和网页各自附上对应的使用规范。管家的身份定位和操作闸门都写死在内核提示词里，直接去改模板里的 `agent/APPEND_SYSTEM.md` 并不会生效。
 
-工具白名单故意很小：`read` / `bash` / `edit` / `write` / `grep` / `find` / `ls`，外加 `tool_search`、`mcp__*`、`sls_query`。和 `kk7041/Havliand_Agent` 同一批名字。工具表做大，人会把管家当成万能壳。`glob` / `read_image` 不要再 wrap 进模型。
+内核给模型开放的基础工具白名单故意缩得很小：只保留读写和查文件相关的 `read`、`bash`、`edit`、`write`、`grep`、`find`、`ls`，再加上 `tool_search`、按需挂载的 `mcp__*` 以及日志查询工具 `sls_query`。这套命名和早期终端版 `kk7041/Havliand_Agent` 一脉相承。把工具清单做小是刻意克制——工具一多，模型容易迷失，人也会把管家错当成什么都往里塞的万能壳。因此像 `glob` 或 `read_image` 这类重复能力不再额外包给模型。
 
-### MCP deferred
+### 外部工具按需加载（MCP deferred）
 
-四个 server 默认 `exposure=deferred`：github、生图、social、wecom。不进每轮 tools。先 `tool_search` 再 `mcp__*`。改回 `direct`，每轮 tools 再胀。allowlist 必须带 `tool_search`。
+管家接了 GitHub、生图、社交和企微四个外部 MCP 服务，但默认全部设为延迟加载（`exposure=deferred`）。这意味着平时聊天时，这四个服务底下几十个工具的说明书并不会每轮都塞进上下文里白占额度，模型只有在真正需要时，先用 `tool_search` 搜出对应工具，再去调用 `mcp__*`。如果把它们改回直连（`direct`），每轮对话的工具定义立刻就会膨胀；同时工具白名单里必须始终留着 `tool_search`，否则模型就找不到这些延迟工具。
 
-Pi 读 `getAgentDir()`，不是会话的 `agentDir`。必须设 `PI_CODING_AGENT_DIR` 指向 `~/.zeus/agent`。缺 token 时那个 HTTP server 连不上，会话仍立。网页官方循环不读这份 `mcp.json`。没有 `mcp__*` 是预期。
+这里有两个容易踩的细节：第一，Pi 底层读取配置目录时认的是 `getAgentDir()`，所以必须把环境变量 `PI_CODING_AGENT_DIR` 明确指向 `~/.zeus/agent`，即使某个外部服务缺了 token 连不上，整个会话依然能正常建起来；第二，网页端的官方循环并不读这份 `mcp.json`，所以在网页里看不到 `mcp__*` 工具是完全正常的预期行为。
 
-改 `mcp.json` / `settings.json` 约 2 秒：空闲才 `session.reload()`，忙轮等结束再 reload，不 abort 正在跑的回合。指纹不管 MEMORY.md。
+当你修改了 `mcp.json` 或 `settings.json` 后，内核大约两秒内就会感知到变化：如果当前会话空闲，立刻执行 `session.reload()` 生效；如果正在跑对话，就耐心等这一轮说完再重载，绝不粗暴打断正在干活的回合。配置变更检测也不会把 `MEMORY.md` 算进去，避免改记忆触发多余重载。
 
-排障 SLS 是内核工具 `sls_query`，直打美西 GetLogs。不要绑阿里云官方 MCP。中转失败飞书 / CLI 走内核 `proxy-retry`。网页用 DSH `llm-retry`。不要混。
+### 日志、重试与中断善后
 
-abort 停在半截 tool call 时，`closeUnansweredToolCalls` 给尾巴补 error result。否则下一轮历史被拒。网页 interrupted closer 是官方循环，不是这份。
+查线上阿里云日志时，管家直接调用内核自带的 `sls_query` 工具直连美西 `GetLogs` 接口，不再去绑笨重的阿里云官方 MCP。遇到中转站网络抖动时，飞书和终端走内核自己的 `proxy-retry`，网页端则走 Harness 官方的 `llm-retry`，两套机制各管各的，绝不混用。
 
-HMR 只覆盖 `dsh/`。改 `src/kernel` 必须 `npm run build` 或发版，而且只影响飞书和 CLI。网页循环是 npm 里的官方 `agent-loop`，插件热更新换不了它。
+如果一轮对话在工具执行到一半时被人强行打断（abort），对话历史里会留下一条「有调用没结果」的断尾，下次再发消息会被模型接口拒收。内核里的 `closeUnansweredToolCalls` 专门负责给这种断尾补上一条错误结果把账平掉；网页端也有官方自带的中断善后逻辑，与这份代码互不干扰。
+
+最后要留心热更新的边界：开发时的 HMR 热更新只覆盖 `dsh/` 目录下的网页插件。如果你改了 `src/kernel` 里的核心代码，必须重新编译或走发版流程，而且改动只影响飞书和终端；网页端的对话循环装在 npm 包里，靠插件热更新是换不掉的。

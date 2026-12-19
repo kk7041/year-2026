@@ -1,33 +1,38 @@
-Studio 要能生图，但不能让浏览器直连 MCP。
+# 项目概览
 
-人在网页里点「出图」，真正打出去的是目录里那套 BeatAPI 参数。
+`aicodewith-team/aicodewith-image-mcp`（私有仓库，TypeScript，2026 年共 23 次 commit、13 个 PR）是一个运行在 Cloudflare 上的无状态 Worker，现网地址为 `https://mcp.aicodewith.ai/mcp`。
 
-浏览器看见的是按钮。协议、时长、参考图字段，都在这只 Worker 上。
+## 为什么需要它
 
-仓：`aicodewith-team/aicodewith-image-mcp`（私有）。Cloudflare Worker，完全无状态。地址 `https://mcp.aicodewith.ai/mcp`。这一年 23 次 commit、13 个 PR。
+Studio 网页端需要为用户提供生图与视频生成能力，但浏览器无法直接连接 MCP 协议，控制台服务也难以承受本地大文件上传和长耗时生成任务。因此，这个 Worker 充当 Agent、CLI 与网页 Studio 之间的无状态协议适配层：
 
-它干什么。Agent 和 CLI 拿用户的 `sk-acw-` 当 Bearer，原样转给 `https://api.aicodewith.ai`。
+- 接收客户端请求，将用户的 `sk-acw-` API Key 作为 Bearer Token 原样透传给上游网关 `https://api.aicodewith.ai`。
+- Worker 本身**不保存 Key、不打印 Key、也不处理计费**，所有扣费与账本记录均以网关及 Postgres 数据库为准。
 
-Worker 不存 Key，不打印 Key，不过钱。账本仍在网关。人以为扣了多少，以 Postgres 为准。
+## 鉴权与域名隔离
 
-为什么单独成仓。控制台扛不住本地文件和长任务。浏览器也不该看见 MCP 协议。
+OAuth 授权流程在产品网站完成，授权后会签发一把 `source=mcp` 的专用 Key，且不占用用户常规的 5 把 API Key 上限。Worker 仅负责声明自身资源身份。
 
-OAuth 在网站完成，发一把 `source=mcp` 的 Key，不占五把上限。Worker 只声明自己是谁。接反社媒那个域，出图会去发帖。
+接入时务必核对域名：生图 MCP 走 `https://mcp.aicodewith.ai/mcp`，切勿误接为社媒 MCP 的域名，否则虽然能拉取到工具列表，实际调用却会完全错位。
 
-目录是这只手的真源。人看到的模型和参数仍从 `ai_models` 读。BeatAPI 有哪些键能发，以卡片为准。
+## 目录驱动与参数校验
 
-目录没有的键直接拒绝，并带回人能看懂的话术。不要静默丢掉，也不要把未知字段原样塞给上游。静默丢会让人以为模型瞎了。原样塞会让上游用英文甩回来，客服对不上。
+模型与参数以数据库 `ai_models` 表为唯一真源——这也是「第一个版本就不能硬编码」的直接体现。BeatAPI 允许发送哪些参数键，完全由模型卡片配置决定：
 
-参考图是两套字段，不是一张图的两个别名。角色参考走 `reference_images`。首尾帧走 `images`。
+- **未知参数直接拒绝**：遇到目录中不存在的参数键，MCP 会直接拒收并返回人能看懂的提示文案，既不能静默丢弃（否则用户会误以为模型忽略了指令），也不能原样塞给上游（否则上游返回英文报错，客服难以排查）。
+- **参考图字段严格互斥**：角色参考图使用 `reference_images`，首尾帧控制使用 `images`。两者在协议上不是同一字段的别名，同时传入会直接报错拦截，帮助调用方立刻发现抄错的字段。
+- **时长上限按模型配置**：不同模型的时长上限不同（例如 `seedance-2.5` 为 30，而 `happywan` 为 50），不能全局写死为 1–30，否则长视频任务会在 MCP 层被提前掐断。
 
-人以为「同一张图」，协议上不是。两者同发，MCP 直接报错。这才让人看见哪一步抄错了，而不是等模型空跑。
+2026 年 11 月该服务正式接入 Studio。每次修改模型卡片后，需同步核对 MCP 的 `list_models` 输出。
 
-本地文件复用 dashboard 生产 R2，前缀 `mcp_upload/`。网站登录走 `user_upload/`。第三方预签名走 `api_upload/`。
+## 上传链路与日志排障
 
-三条路若都打控制台，第一次出图会卡在上传，而不是卡在模型。CLI 不要绕到 dashboard 上传口。网站不要去打网关文件口。
+本地参考图上传复用 dashboard 生产环境的 Cloudflare R2 存储桶，但按来源严格隔离前缀：
 
-时长按模型，不要一律 1–30。seedance-2.5 是 30，happywan 是 50。上限写死成一套，长视频会中途被掐。人会以为渠道挂了，其实是这只手自己先停。
+- MCP 本地上传：`mcp_upload/`
+- 网站登录用户上传：`user_upload/`
+- 第三方预签名上传：`api_upload/`
 
-日志跟 Agent Chat 共用 SLS `aicodewith_agent`，过滤 `agent_kind: mcp`。不要把会话和工具混成一锅。人丢一次失败，先看种类，再看网关那一枪。
+三条上传链路分开后，CLI 不会挤占控制台上传入口，网站也不会误打网关文件口，避免第一次出图就卡在上传环节。
 
-十一月接到 Studio。改卡片，MCP `list_models` 要一起对。这才是「第一个版本就不能硬编码」。合 main 不等于 Worker 已发。没有 cibot 自动推。
+运行日志与 Agent Chat 共用 SLS 日志库 `aicodewith_agent`，排查生图 MCP 问题时通过 `agent_kind: mcp` 过滤即可，不会与普通对话混杂。此外，代码合入 `main` 分支不代表 Worker 已自动发版（未配置 cibot 自动推送），合并后需单独确认发布。

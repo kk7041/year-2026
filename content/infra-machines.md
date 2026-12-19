@@ -1,45 +1,27 @@
-SSH 通了先看主机名。这一年好几次事故，是人连对了协议、连错了机器。
+# 服务器与节点分布：连上之前先看主机名
 
-生产在洛杉矶 WebNX：Docker Swarm、本机 Dokploy、Traefik。
+这一年里好几次运维事故，并不是协议没通，而是人连对了协议、却连错了机器。因此团队定下一条死规矩：远程登录（SSH）通了之后，第一件事永远是看主机名。
 
-网关、dashboard、Postgres、Redis 在这里。阿姆斯特丹那台搬瓦工不是它。
+## 生产集群与预发环境的硬边界
 
-staging `dokploy.mergio.dev` 也不是它。在 staging 上改限额，现网用户看不见；在阿姆斯特丹上找账本，账本根本不在。
+真正的生产环境跑在洛杉矶的 WebNX 机房，底层是容器集群（Docker Swarm）、本机部署的编排平台 Dokploy 以及流量网关 Traefik。主网关、产品控制台（dashboard）、生产账本库和生产缓存全都在这里，既不是阿姆斯特丹那台个人主机，也不是预发环境 `dokploy.mergio.dev`。
 
-人少等的是「改了为什么没生效」的第二次 SSH。账本少错的是在测库上改生产限额。
+如果人在预发环境上改了限额，现网用户根本看不见；如果在阿姆斯特丹那台机器上找账本，账本根本不在那里。分清这三者之后，团队少等了“改了配置为什么没生效”的第二次登录排查，账本也避免了在测试库上修改生产限额的严重错账。
 
-staging 那台养测库、ApiRuna、CLI `agnet`、飞书 bot `zeus`、Harness。
+## 预发宿主机的多容器分工
 
-飞书 bot 是 Dokploy 项目 `tbug_zeus`，Dockerfile，不走 compose，副本必须 1。
+预发环境（staging）那台宿主机承担了多项测试与内部服务：测试数据库、俄语站 ApiRuna、命令行工具容器（CLI `agnet`）、飞书机器人（`zeus`）以及网页工作台 Harness。
 
-CLI 是另一个项目，容器 sleep，SSH 进去再打 `zeus`。把两个容器当成一个，会在 CLI 里等飞书消息，或在 bot 里跑交互命令。
+其中，飞书机器人对应编排项目 `tbug_zeus`，直接用镜像构建文件（Dockerfile）部署，不走多服务编排（compose），且副本数必须死守为 1；命令行工具则是另一个独立项目，容器平时保持休眠，需要时登录宿主机后再进入容器执行 `zeus`。把这两个容器当成同一个，就会出现“在命令行里苦等飞书消息”或“在机器人容器里误跑交互命令”的乌龙。彻底分清后，群里不再出现同一句话回复两次的重复刷屏，账本也不会把命令行测试调用误写进飞书正式会话。
 
-人少等的是群里重复回复。账本少错的是把 CLI 测调用写进飞书会话。
+网页工作台 Harness 对应项目 `tbug_harness`，通过域名 `harness.tbug.cc` 轻量化代理进网页。后来它虽然和飞书机器人进了同一只容器，但跑的是完全不同的进程——网页里的对话绝不会回流到飞书群里。这既是产品口径，也是机器口径，免去了“我在网页里明明回复了，群里怎么没看到”的反复确认。
 
-Harness 是项目 `tbug_harness`。`harness.tbug.cc` 薄代理进网页。
+## 个人 VPS、本地 Mac 与训练集群
 
-它和飞书 bot 后来进了同一只容器，但进程不是同一个。网页对话不能回进飞书。
+阿姆斯特丹的个人虚拟专用服务器（VPS）托管在搬瓦工（BandwagonHost），管理面板是 KiwiVM，上面跑着 `api.tbug.cc`、代理协议（Reality）和节点展示页。当这台机器内存打满时，SSH 端口依然能建立 TCP 连接，但会吐出空横幅（banner），此时只能去 KiwiVM 面板执行重启（普通重启卡住就强杀）。切记不要拿预发环境的钥匙去登这台机器，也不要把它当成生产环境——面对空横幅盲目换钥匙重试、甚至拿个人 VPS 当账本查，纯属白费力气。
 
-这是产品口径，也是机器口径。人少等的是「我在网页里回了，群里怎么没有」。
+本地 MacBook 则是内网穿透隧道的源站：企业微信解密服务、隧道客户端 `cloudflared`、SSH 服务端以及桌面环境 Try Omarchy 都运行在本机，容器通过 Cloudflare 隧道连回来。另一台 Mac Mini 曾经跑过辅助工具 Codync，但十二月后已无法连通。至于局域网里的三台高性能计算节点 DGX Spark，只在明确说要连 Spark 做分布式通信（NCCL）和烤机测试时才登录，它们是训练机，绝不是客服或日常运维入口。
 
-个人 VPS 在阿姆斯特丹，BandwagonHost，面板 KiwiVM。`api.tbug.cc`、Reality、节点页在这。
+## 已经拆除的旧方案清单
 
-内存打满时 SSH 能接但 banner 空，只能去 KiwiVM Restart。
-
-普通重启卡住再强杀。不要拿 `dokploy-local` 登这台，会拒绝。
-
-也不要把它当生产。人少等的是对着空 banner 再试一把钥匙。
-
-账本少错的是拿个人 VPS 当账本。
-
-MacBook 是隧道源站。企微解密、cloudflared、sshd、Try Omarchy 都在本机。
-
-容器经 Cloudflare 回来。Mac Mini 曾经跑 Codync，十二月连不上。
-
-DGX Spark 三台在局域网，只在说连 Spark 时才 SSH。NCCL 和烤机是另一件事，不是管家的生产路径。人少等的是把训练机当客服入口。
-
-拆掉的也写在这里，免得重建。VPS 嵌网页桌面打字卡，Dokploy `tbug_omarchy` 整套拆了。
-
-Swarm 上的 `tbug-dsh` 上线当天就下。Cloudflare 隧道 `havliand` 一直 inactive，后来删了。
-
-企微库 rsync 进 VPS，Mac 上行太慢，方案放弃。洛杉矶 16clouds 那台 `known_hosts` 里有过，TCP 22 通但不吐 banner，不要当 Hetzner，也不要当 staging 源站。人少等的是重建一套打字卡的桌面。
+为了防止后来人踩坑重建，已拆除的旧尝试也一并记录在案：在 VPS 上嵌入网页桌面打字太卡，对应的 `tbug_omarchy` 项目已整套拆除；集群上的 `tbug-dsh` 上线当天即下线；早期的 Cloudflare 隧道 `havliand` 长期处于未激活状态，现已删除；把企业微信库同步（rsync）到 VPS 的方案因 Mac 上行带宽太慢而被放弃；另外洛杉矶 16clouds 那台机器虽然 22 端口能通但不吐横幅，不要把它当成 Hetzner 或预发源站。记住这份清单，就能少走一轮重建卡顿桌面的弯路。

@@ -1,17 +1,15 @@
-文档独立，是为了读者走对产品。
+`aicodewith-team/mergio-mintlify` 保持独立，是为了让读者在查文档时走对产品，不把 Mergio 和 AICodeWith 的账户与账本混为一谈。
 
-帮助看起来都像「文档」。读者和账本不是同一套。混写一次，人就会去错的控制台充值。
-
-| | |
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/mergio-mintlify` |
-| 语言 | MDX |
-| 形态 | Mintlify 文档站 |
-| 不是 | `aicodewith_docs_studio` |
-| 源 | 本仓 MDX，不接 Payload / `payload_cms` |
-| 产品仓 | `mergio-web` |
-| API | `mergio-api` |
-| 2026 commit | 2 |
-| 2026 PR | 0 |
+| 仓库 | `aicodewith-team/mergio-mintlify` |
+| 内容格式 | MDX |
+| 站点框架 | Mintlify 文档站 |
+| 明确区分 | 不属于 `aicodewith_docs_studio` |
+| 数据源 | 本仓原生 MDX（不接入 Payload / `payload_cms`） |
+| 关联仓库 | 前端在 `mergio-web`，后端在 `mergio-api` |
+| 2026 年提交 | 2 次 commit / 0 个 PR |
 
-不要和 dashboard 文档混写。不要接到 Payload。说明只跟已经认的 onboarding、幂等入账、断开结算。
+### 边界说明
+
+不与 AICodeWith dashboard 文档混写，不接入 Payload CMS，内容严格对齐已确认落地的 onboarding、幂等入账与断开结算机制。

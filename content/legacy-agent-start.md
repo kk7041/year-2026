@@ -1,11 +1,19 @@
-Agent Chat 真正上线的是 Cloudflare Worker 仓 `aicodewith-agent`。这个旧仓 `aicodewith_agent` 6 次 commit，0 个 PR，已经不是现网路径。
+# 快速开始
 
-下划线是旧的。连字符是现网。本地旧目录 `~/aicodewith-agent`、旧 clone、旧口头禅都会指向这里。混用一次，人会去 Python 仓找会话，去 Worker 仓找已经不存在的脚本。Worker 的 clone 不在那个目录。
+这一页不是教你如何启动 `aicodewith-team/aicodewith_agent`，而是帮你**避开三个撞名陷阱**，第一时间找到真正的现网代码和日志。
 
-日志 LogStore 也叫 `aicodewith_agent`，那是 SLS 名字，不是这个 Git 仓。查会话去美西那份日志。不要来翻这份 Python。不要把密钥写进仓。不要再往这个仓合。
+## 1. 先核对你要找的到底是谁
 
-十二月删掉进程内 cibot。开 Agent PR 不再自动审查、合 main、发 Worker。那件事发生在 zeus 和现网 Worker 上。不要在这份旧仓重建 cibot。发现网仍走 `scripts/deploy-api.sh`，不要 wrangler。
+- **要改现网 Agent Chat 功能或修 Bug** → 去连字符仓库 `aicodewith-team/aicodewith-agent`（Cloudflare Worker + Durable Object）。不要在 `aicodewith_agent`（下划线，Python，6 次 commit / 0 个 PR）里改代码，也不要再往这个旧仓提 PR 或合并。
+- **要查现网会话或工具报错日志** → 去阿里云美西 SLS 的 `aicodewith_agent` LogStore。它只是名字撞了下划线，查日志不要来翻这个 Python 仓库。
+- **在本机切目录开发** → 先用 `git remote -v` 核对远端地址。本机历史目录 `~/aicodewith-agent` 实际指向的是这个旧 Python 仓，不是现网 Worker 的 clone。
 
-人以为 `aicodewith_agent` 就是 Agent Chat。Agent Chat 是连字符那份 Worker。下划线这份是试手。人以为还可以往这里合。一年 0 个 PR。现网路径已经换手。
+## 2. 现网发版与历史变更边界
 
-学到的：看见下划线，先停。三个名字里，只有连字符那份是现网手。
+- **不要在这里重建进程内 cibot**：十二月删掉自动审查、自动合 `main` 和自动发 Worker 的进程内 cibot，发生在 zeus 与现网 Worker 上，和本仓无关。
+- **现网发版纪律在 `aicodewith-agent`**：发现网 Worker 统一走 `scripts/deploy-api.sh`，不要直接跑 `wrangler`；且合入 `main` 不等于 Worker 已上线。
+- **严禁密钥入仓**：无论旧仓还是现网仓，都不允许把密钥或凭据写进 Git。
+
+## 3. 一条长期经验
+
+看见下划线 `aicodewith_agent`，先停三秒核对上下文：三个同名或近名对象里，只有连字符 `aicodewith-agent` 是现网正在干活的那只手。

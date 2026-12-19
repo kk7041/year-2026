@@ -1,16 +1,16 @@
-公开安装入口，是为了每次还原公开页不必从头发明。提交很少，是因为说明书不该每周改口径。改多了，下一场会用旧手去够新包。
+把安装入口公开在 `kk7041/frontend-rebuild-skills`，是为了每次还原公开页都不必从头发明流程。2026 年只有 2 次提交，是因为操作说明书不该每周改口径——口径改得太勤，下一场会话就会用旧“手”去够新包。
 
-两段是故意的。先 rebuild，再 graft。交付必须是组件。innerHTML dump 不是预览。没有源码、没有 source map 时，继续读浏览器本来就会下的包。
+两段式设计是有意为之：先 rebuild，再 graft；交付物必须是 React 组件，而不是 `innerHTML` dump；没有源码和 source map 时，继续读浏览器本来就会下发的包。
 
-| | |
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `kk7041/frontend-rebuild-skills` |
-| 可见 | 公开 |
+| 仓库 | `kk7041/frontend-rebuild-skills` |
+| 可见性 | 公开 |
 | 形态 | Agent Skill |
-| 安装 | `npx skills add kk7041/frontend-rebuild-skills --all` |
-| 两段 | 先 rebuild，再 graft |
-| 交付 | React 组件。不是 innerHTML dump |
+| 安装命令 | `npx skills add kk7041/frontend-rebuild-skills --all` |
+| 流程 | 先 rebuild，再 graft |
+| 交付物 | React 组件（绝非 innerHTML dump） |
 | 2026 commit | 2 |
 | 2026 PR | 0 |
 
-没有源码、没有 source map 时，继续读浏览器本来就会下的包。粘贴进去的网页残骸，点了没反应，人会当成产品不可用。
+粘贴进去的网页残骸点了没反应，用户只会当成产品不可用。交付能点的组件，是这条线唯一的底线。

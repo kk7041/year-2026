@@ -1,17 +1,17 @@
-一份图标，四处目录。功能不在这里，认出来的那一层在这里。提交少，是因为这份活做对了就不要再动。
+# 技术栈与关键事实
 
-| | |
+`aicodewith-team/aicodewith-model-icon` 为四个产品面提供同一套模型品牌识别层；提交少是因为一次做对后无需频繁变动。
+
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/aicodewith-model-icon` |
-| 语言 | TypeScript |
-| 包 | `@aicodewith/model-icon` |
-| 形态 | 透明 SVG + React 组件 |
-| 上游 | Fork `ZenMux/zenmux-icons`（MIT）。不含 ZenMux 品牌 |
-| 分类 | Maker / Provider / Agent / Others |
-| 规模 | 93 个品牌 |
-| 版权 | 画作仍属原作者 |
-| 用途 | 定价 / Studio / 画廊 / MCP 列表共用 |
-| 2026 commit | 1 |
-| 2026 PR | 0 |
+| 仓库 | `aicodewith-team/aicodewith-model-icon` |
+| npm 包名 | `@aicodewith/model-icon` |
+| 语言与形态 | TypeScript / 透明 SVG + React 组件 |
+| 上游来源 | Fork 自 `ZenMux/zenmux-icons`（MIT，已移除 ZenMux 品牌图标） |
+| 分类维度 | `Maker` / `Provider` / `Agent` / `Others` |
+| 收录规模 | 93 个品牌 |
+| 适用范围 | 定价页 / Studio / 画廊 / MCP 列表共用 |
+| 版权说明 | 品牌画作版权仍归原作者所有 |
+| 2026 统计 | 1 次 commit，0 个 PR |
 
-不要在业务仓再复制一套 SVG。缺图标不要先写字母头像。四处都 `import` 这一包，缺的时候缺在同一处。
+**注意**：不要在业务仓库中重复拷贝 SVG，也不要用硬编码字母头像替代缺失图标。

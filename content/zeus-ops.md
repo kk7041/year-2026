@@ -1,43 +1,34 @@
-合 main 不等于现网已发。只点面板重新部署，可写层会在新进程起来之前没了。两套日程互不看见。同一条 cron 还在跑，就不要再开一轮。
+运维 Zeus 有三条铁律：代码合进 `main` 绝不等于现网已经生效；发版时绝不能只在部署面板上点「重新部署」，否则旧容器可写层里的配置会在新进程起来前直接蒸发；飞书定时任务和网页自动化任务是两套互不打照面的系统，而且同一条定时任务还没跑完时，绝不能再叠开第二轮。
 
 ![两套日程，发版先 snapshot](figures/zeus-ops.svg)
 
-## 进程怎么起来
+## 容器怎么拉起来，为什么只能跑一个副本
 
-容器入口 `bin/zeus-entrypoint.sh`。先把 mcp 等链到 skill 卷，再 seed，再 dotenv，再 D1 startup。默认 bot：后台 `dsh-web.sh`，前台 `node dist/bot.js`。`ZEUS_MODE=cli` 就闲置。CLI 在另一只 `agnet` 容器。宿主机没有 `zeus` 命令。
+容器启动入口是 `bin/zeus-entrypoint.sh`。它按严格顺序做四件事：先把 `mcp` 等配置软链到持久化技能卷，再初始化网页 profile，接着加载环境变量，最后做一次 D1 记忆启动同步。默认以机器人模式运行：后台拉起网页工作台和代理（`dsh-web.sh`），前台运行飞书机器人进程（`node dist/bot.js`）。只有当环境变量设成 `ZEUS_MODE=cli` 时容器才会保持闲置，供开发者进到独立的 `agnet` 容器里敲 `zeus` 命令；宿主机本身并不装 `zeus`。
 
-`src/bot.ts` 顺序：配置快照 → 关机钩子 → 调度器 → 探活口 → 飞书长连接。Dokploy 项目 `tbug_zeus`。副本必须 = 1。长连接是集群模式。两份进程抢同一条飞书连接，群里会重复回。人会以为 bot 疯了，其实是副本数错了。
+机器人主进程 `src/bot.ts` 启动时依次执行五个动作：做一次配置快照 → 注册优雅关机钩子 → 拉起日程调度器 → 打开探活端口 → 建立飞书长连接。它在 Dokploy 项目 `tbug_zeus` 里的副本数**必须锁死为 1**。因为飞书长连接采用集群推送模式，如果误开了两个副本去抢同一条连接，群里每问一句话就会蹦出两条重复回复——外人以为机器人疯了，其实只是多开了一个副本。
 
-探活口 `src/health.ts` 只认 `GET /health`。没有对话 API。对话走 `harness.tbug.cc`。`:8787` 不是工作台。
+进程自带的探活端口由 `src/health.ts` 托管，只响应 `GET /health` 供容器编排检查存活，不提供任何对话接口。真正的网页对话走 `harness.tbug.cc`，端口 `:8787` 并不是工作台。
 
-## 两套日程
+## 两套定时日程，互不看见
 
-### `src/scheduler.ts`
+Zeus 身上同时挂着两套定时调度系统，管的是不同的事，也存在不同的地方：
 
-飞书 cron 读 `~/.zeus/agent/schedules.json`。结果回飞书。croner 不等待 async。同一 id 还在 `runScheduledExclusively` 就跳过，打「上一轮还没结束」。两小时拉仓会两轮一起改记忆，就是这里没挡住。`schedules.json` 原子写：临时文件再 rename。软链写穿透到 store。时区默认上海。
+- **飞书定时任务**（`src/scheduler.ts`）：读取 `~/.zeus/agent/schedules.json`，默认按上海时区触发，跑完的结果直接发回飞书。因为底层调度库 `croner` 不会等待异步任务跑完才触发下一次，代码里专门加了 `runScheduledExclusively` 互斥锁——如果同一条任务上一轮还没结束，新一轮直接跳过并记一条「上一轮还没结束」，避免早年「每两小时拉仓」两轮撞在一起同时改记忆的惨剧。修改 `schedules.json` 时走「先写临时文件再原子重命名」的方式，并且能穿透软链写回真实存储。默认内置三条模板任务：每两小时同步仓库、每天早上扫描飞书待办任务、每天 19 点生成日报。扫出来的任务会按 `review`、`money`、`do` 分类，涉及套餐、折扣和赠送规则的事项绝不让值班人拍板，直接在评论里转给有拍板权的人，而写 SQL 和改代码则照常走 `do`。
+- **网页自动化任务**：浏览器侧栏里的「自动化任务」是 DeepSeek Harness 官方自带的日程系统，有自己独立的配置文件和触发器，和飞书那套互不感知。同样，多智能体子代理（subagent）也只在网页端的官方循环里运行，不要把两边当成同一台 cron。
 
-模板三条：每两小时拉仓、每天早上扫飞书任务、每天 19 点日报。任务分类 `review` / `money` / `do`。套餐、折扣、赠送规则不要让值班的人拍，评论里交给能拍的人。SQL 和改代码仍走 `do`。
+## 发版为什么必须先做配置快照
 
-### 网页自动化
+日常运行期间，管理员可能会动态往容器里加新的 MCP 工具、调设置或改白名单，这些活配置都落在容器的可写层上，既不进 D1 也不进 Postgres。如果发版时图省事直接在 Dokploy 面板上点 Redeploy，平台会在新容器的入口脚本跑起来之前就把旧容器的可写层销毁掉，刚加的工具和白名单瞬间清零。
 
-侧栏「自动化任务」是 DSH 官方日程。另一套文件、另一套触发。不要当成一台 cron。子代理也只在网页官方循环。
+为了堵住这个口子，进程内部由 `src/agent-config-snapshot.ts` 维护了一份唯一的配置快照任务：在启动时、每分钟、检测到 `mcp` 或 `settings` 变更时，以及进程关机等待之前，都会把活配置——包括 `mcp`、`settings`、`schedules`、白名单和主题——备份到持久化卷里，**同时明确拒绝拷贝 `memory/` 目录**。飞书适配器自己不单独做快照；关机钩子赶在优雅等待前再写一次，就是为了确保哪怕最后挨了一记硬杀（`SIGKILL`），也不会把刚配好的 `mcp.json` 弄丢。
 
-## 发版先 snapshot
+标准发版必须走 `bin/zeus-release.py`：代码 commit 并推送到 `main` 后运行脚本，它会趁旧容器还活着，先调 `snapshot_runtime_config()` 把活配置落盘，再去触发 Dokploy 重建镜像。平时如果只改了 `dsh/` 里的网页插件，用 `zeus-apply-plugins` 直接做目录覆盖热更即可，不用惊动飞书进程。始终记住：代码合进 `main` 不等于现网已发；前端页面上了、定时任务没跑、Worker 没更新、Zeus 容器没重部署，是四种完全不同的「没上」。
 
-### `src/agent-config-snapshot.ts`
+无论怎么部署，运行时生效的配置目录永远是 `~/.zeus/agent`，镜像里的 `/app/agent` 只是初始模板；只要家目录里已经有了 `mcp.json`，就算环境变量指到了 `/app/agent` 也必须让路。启动脚本会刻意跳过记忆目录，正是为了不让十一月那次空模板盖掉记忆的事故重演。
 
-进程内唯一这份日程：启动一次、每分钟、mcp / settings 变更、进程停再写一次。只拷活配置：mcp、settings、schedules、白名单、主题。**拒绝 `memory/`**。飞书适配器自己不 snapshot。关机钩子在 grace 等待之前再写一次。later SIGKILL 不能是丢掉 mcp.json 的那一次。
+## 优雅关机与日志直连
 
-### `bin/zeus-release.py`
+收到停机信号时，`src/shutdown.ts` 会先关掉入口不再接新消息，再耐心等待正在跑的对话收尾，默认给 20 秒缓冲期（grace）。超时还没跑完的回合会被主动打断，把本地 jsonl 同步进数据库后，给飞书回一句「这一轮被中断了」。容器入口脚本给机器人留的等待时间比缓冲期略长一点，保证善后能做完；但连续收到两次 `SIGTERM` 时，网页端会跳过清理直接退出。
 
-commit + push main 之后跑发版脚本。先 `snapshot_runtime_config()`，再调 Dokploy。Dokploy 重建会在新 entrypoint 之前毁掉可写层。D1 和 Postgres 不存 mcp.json。必须旧容器还活着时拷到卷。
-
-只点面板 Redeploy，这一版会丢可写层上刚加的 server。插件热更走 `zeus-apply-plugins`，overlay `dsh/`，不信号飞书。合 main ≠ 现网已发。页面上了、cron 没跑、Worker 没发、zeus 没 deploy，是四种不同的「没上」。
-
-运行时永远 `~/.zeus/agent`。`/app/agent` 只是镜像模板。有家目录 `mcp.json` 时，环境变量指到 `/app/agent` 也要让路。entrypoint 跳过记忆目录。十一月那次空模板盖过记忆，就是因为真源还在 git 里。
-
-## 关机
-
-`src/shutdown.ts`：先停接新活，再等 in-flight。默认 grace 20 秒。超时 abort，jsonl 再 sync，飞书回「这一轮被中断了」。entrypoint 给 bot 的等待比 grace 略长。二次 SIGTERM 会让网页跳过 dispose。
-
-SLS 是内核工具 `sls_query`。直打美西 GetLogs。不要绑阿里云官方 MCP。不要先去上海。网页官方循环不绑这份工具。
+最后，排查线上阿里云日志时，飞书和终端直接走内核自带的 `sls_query` 工具直打美西 `GetLogs`，既不绑笨重的阿里云官方 MCP，也不必先绕上海节点；网页端的官方循环则不绑定这份工具。

@@ -1,49 +1,25 @@
-连哪台用哪把钥匙。钥匙送错，看起来像「又连不上」，其实是另一台机器在拒绝。
+# 远程连接（SSH）与密钥管理：一把钥匙开一扇门
 
-人少等的是对着拒绝再试三把。账本少错的是连进测库却以为在改生产。
+连哪台机器，就必须用对应的那把钥匙。密钥送错了，终端看起来像是“网络又连不上了”，实际上是另一台机器在礼貌地拒绝你。
 
-staging 日常用 `dokploy-local`。Termius 不认 OpenSSH ed25519，会直接 Authentication failed。
+## 区分环境密钥与客户端兼容性
 
-同一台另备 PEM RSA `dokploy-termius`。面板自己还有一把 `dokploy-deploy`，给 Dokploy 拉代码，不要和本机那两把混。
+日常登录预发环境（staging）使用专属密钥 `dokploy-local`。需要注意的是，移动端与桌面端工具 Termius 不认新版 OpenSSH 的 ed25519 格式，直接连接会报鉴权失败，因此同一台机器专门另备了一把 PEM 格式的 RSA 密钥 `dokploy-termius`。而编排平台自己还持有一把专门用来拉取代码的部署密钥 `dokploy-deploy`，绝不要和本机登录用的那两把混为一谈。
 
-Mac 那把也能登阿姆斯特丹 VPS，十一月也进过 staging 的授权名单。
+Mac 本机的密钥同样可以登录阿姆斯特丹的个人 VPS，十一月也曾加入过预发环境的授权名单。容器反向连回 Mac 时，则使用专用密钥走 Cloudflare 零信任隧道，别名叫 `mac`，对应域名 `mac-ssh.tbug.cc`；Linux 主机连回 Mac 另有专用密钥（所有私钥明文均不写入本文档）。
 
-容器回 Mac 走 `mac_ssh`，经 Cloudflare Access SSH，别名 `mac`。
+此外，飞书机器人容器里曾生成过一把临时密钥，但位于可写层，每次发版都会丢失；编排面板的密钥列表里还留着一把标记过 Hetzner 的历史密钥，成员接口看不到且本机没有私钥，遇到时不要去猜那台机器的地址，以免在“Hetzner 到底在哪”上空转一轮。
 
-Linux 回 Mac 另有专用那把。私钥不进这页。
+## 别名路由与锁定钥匙参数
 
-飞书容器里生成过一把 `zeus-feishu-bot`。它在可写层，发版会丢。
+所有常用机器都已在配置文件中写好别名：`dokploy` 和 `dokploy-mergio` 指向预发宿主机，`dokploy-tailscale` 则是同一台机器走内网组网工具 Tailscale 的路径；`mac` 走 `mac-ssh.tbug.cc`。虽然局域网和 Tailscale 直连依然可用，但隧道打通后优先走隧道——笔记本合盖休眠时直连同样没用，而在办公室里走直连能少一层网络地址转换（NAT）。
 
-面板 SSH Keys 页还有一把 `tbug_zeus` RSA，标过 Hetzner。
+其他节点中，`mini` 需要经由 Mac 跳转；`spark`、`spark2`、`spark3` 对应三台 DGX Spark 训练机（其中两台共用一套用户名，另一台使用不同用户名，且官方安装脚本不能直接套用），仅在明确指示连接训练机时才使用。
 
-成员 API 看不到，本机没私钥。不要猜那台的地址。人少等的是「Hetzner 在哪」的一轮空转。
+配置中最关键的一条参数是开启 `IdentitiesOnly`，严格禁止密钥代理（ssh-agent）把本机所有的钥匙挨个往外送。代理一旦乱送钥匙，预发环境会判定为暴力破解而触发冷却封禁，阿姆斯特丹那台机器则会直接把你当成陌生人拒之门外。加上这条限制后，团队少等了被误判暴力破解后的漫长冷却，也杜绝了拿着生产钥匙去碰个人 VPS 的误操作。
 
-别名写在配置里。`dokploy`、`dokploy-mergio` 是 staging。
+## 宿主机与容器的边界、持久化方案
 
-`dokploy-tailscale` 是同一台走 Tailscale。`mac` 走 `mac-ssh.tbug.cc`。
+最后必须记住：宿主机本身并没有 `zeus` 命令。登录预发宿主机后，必须进入对应的容器才能执行命令——飞书机器人看项目 `tbug_zeus`，命令行工具看带 `agnet` 的容器，网页工作台 Harness 则是多服务编排（compose）里的服务。使用 Termius 登录命令行容器时，请在客户端的启动片段里配置进入容器的指令，**千万不要修改宿主机的全局配置文件（bashrc）**。因为非交互式的 SSH 脚本同样会读取它，一旦改坏，所有自动化脚本都会掉进容器里，导致发版和定时任务一起崩溃。
 
-局域网和 Tailscale 直连还在，隧道通了优先走隧道——合盖时直连也没用，但办公室里少一层 NAT。
-
-`mini` 经 Mac 跳。`spark`、`spark2`、`spark3` 是三台 DGX Spark，用户名两台一套、一台另一套。
-
-官方安装脚本不能直接用。只在说连 Spark 时才连。
-
-`IdentitiesOnly=yes`。不要让 ssh-agent 把别的钥匙先送上去。
-
-agent 一乱送，staging 会当暴力，阿姆斯特丹会当陌生人。人少等的是被当成暴力之后的冷却。
-
-账本少错的是用生产钥匙去碰个人 VPS。
-
-宿主机没有 `zeus` 命令。SSH 进 staging 之后进对应容器再打。
-
-飞书 bot 看项目 `tbug_zeus`。CLI 容器名带 agnet。
-
-Harness 是 compose 服务。Termius 用启动片段进 CLI 容器，不要改 VPS 的 bashrc。
-
-非交互 SSH 也会读它，一改所有脚本都掉进容器，发版和 cron 一起坏。人少等的是 cron 突然进了交互壳。
-
-容器里的 SSH 客户端在可写层。发版即重置：客户端、`cloudflared`、本机钥匙全丢。
-
-持久化走工作卷，entrypoint 后台补齐。装东西前先问发版还在不在。
-
-收益是 bot 发完版仍能 `ssh mac`，不必每次手装。人少等的是发版之后再装一遍 SSH。
+同样，容器里的 SSH 客户端、`cloudflared` 以及本机钥匙默认都躺在可写层里，一发版就会被清空重置。为了保住它们，我们已经把这些配置持久化到了工作数据卷上，由容器启动入口（entrypoint）在后台自动补齐。这样一来，机器人发完新版后依然能顺畅地反向连回 Mac，不必每次发版后都让人手动重装一遍 SSH。

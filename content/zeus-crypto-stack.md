@@ -1,8 +1,6 @@
-这张表记下它为什么停在 Telegram。
+这张表记录了 `kk7041/zeus_crypto` 为什么停在 Telegram 这一代：通道是长轮询，可选能力是 GMGN，提交少是因为十月换了通道，后来的飞书和网页不该写回来。
 
-通道是长轮询。可选的那只手是 GMGN。名字里的 crypto 解释这一代。后来的飞书和网页不该写回来。提交少，是通道换了。
-
-| | |
+| 项目 | 说明 |
 | --- | --- |
 | 仓 | `kk7041/zeus_crypto` |
 | 语言 | TypeScript |
@@ -12,4 +10,4 @@
 | 2026 commit | 4 |
 | 2026 PR | 0 |
 
-后来的飞书管家在 `kk7041/aicodewith-zeus`。终端发行版在 `kk7041/Havliand_Agent`。这个仓不接飞书，也不接 `harness.tbug.cc`。
+后来的飞书管家在 `kk7041/aicodewith-zeus`，终端发行版在 `kk7041/Havliand_Agent`。这个仓不接飞书，也不接 `harness.tbug.cc`。

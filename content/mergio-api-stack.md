@@ -1,17 +1,17 @@
-Rust 在这里，是为了 Mergio 的账本和运行时，不是为了再写一只中转网关。
+`aicodewith-team/mergio-api` 选择 Rust，是为了保证 Mergio 订阅账本与 Agent 运行时调度的稳定与可靠，而不是再重写一套 API 中转网关。
 
-热路径上过的是订阅和断开结算，不是人民币渠道循环。抄 `proxy_project_rust` 会把两套产品揉成一套假账。
+这条后端热路径的核心是订阅额度入账与流式断开结算，而非人民币多渠道轮询。如果照搬 `proxy_project_rust` 的逻辑，会把两套产品的账目揉成一团。
 
-| | |
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/mergio-api` |
-| 语言 | Rust |
-| 产品 | Mergio 后端 |
-| 不是 | `proxy_project_rust` |
-| 前端 | `mergio-web` |
-| 文档 | `mergio-mintlify` |
-| staging | `dokploy.mergio.dev`，不是洛杉矶生产 |
-| 2026 commit | 19 |
-| 2026 PR | 9 |
+| 仓库 | `aicodewith-team/mergio-api` |
+| 主要语言 | Rust |
+| 产品定位 | Mergio 独立后端（鉴权、账本、计费、Agent 调度） |
+| 明确区分 | 不是中转站网关 `proxy_project_rust` |
+| 关联仓库 | 前端在 `mergio-web`，文档在 `mergio-mintlify` |
+| Staging 环境 | `dokploy.mergio.dev`（非洛杉矶生产环境） |
+| 2026 年提交 | 19 次 commit / 9 个 PR |
 
-订阅入账要幂等。流式计费断开时结算。不要混 AICodeWith 的 PG 和 Redis。
+### 核心铁律
+
+订阅入账必须幂等，流式计费必须在断开时完成结算，且绝不与 AICodeWith 混用 PostgreSQL 与 Redis。

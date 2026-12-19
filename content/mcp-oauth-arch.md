@@ -1,17 +1,15 @@
-它不是登录服务，不是 token 仓库，不是 MCP Worker。把登记写进 Worker，发版会把发现文档和出图协议捆死。静态 JSON 单独放，改登记不必发 Worker。
+`kk7041/mcp-oauth` 不是登录服务，不是 token 仓库，也不是 MCP Worker。如果把客户端登记硬写进 Worker，发版就会把发现文档和出图协议捆死；把静态 JSON 单独拆出来，改登记就不必动 Worker。
 
 ## 它不是什么
 
-不是登录服务，不是 token 仓库，不是 MCP Worker。
+用户连接 MCP 的完整链路分三步：先发现资源，再去产品网站完成授权，最后拿着一把 `source=mcp` 的 Key 去打网关。在这三步里，本仓只做第一步的客户端侧声明——“我是谁、我的回调去哪”。
 
-人要连 MCP，先发现资源，再去网站授权，再拿一把 `source=mcp` 的 Key 打网关。这三步里，本仓只做第一步的客户端侧：我是谁、我回调去哪。
+- **Worker 无状态**：生图 MCP 的 Worker 只发 Protected Resource Metadata，不保存 token，不能当发现文档的真源。
+- **网站授权流已够重**：产品网站已经承担了登录、发 Key 和 `source=mcp` 鉴权，不再额外塞入客户端登记。
+- **零运行时交付**：根目录只有一份 `binance-mcp-client.json`，没有构建、没有运行时、没有密钥。改名字、改 redirect，改这份文件就是发版。
 
-生图 MCP 的 Worker 只发 Protected Resource Metadata，不保存 token。授权在 aicodewith 网站完成。把登记写进 Worker，发版会把发现文档和出图协议捆死。Worker 无状态，不能当发现文档的真源。网站授权流已经够重，不要再塞一份客户端登记。
+## 为什么发现文档必须离开 Worker
 
-根目录一份 `binance-mcp-client.json`。没有构建、没有运行时、没有密钥。改这份文件就是发版。改名字、改 redirect，改这一份。
+Worker 每次发版都会连带着推送出图协议。如果只为了改一次客户端 redirect 地址，就逼着整个生图协议一起重新发版，甚至和登录态焊死在一起，出一点小波动别人就会以为出图服务挂了。
 
-## 为什么发现文档要离开 Worker
-
-Worker 发版会把出图协议一起推。登记改一次 redirect，不该逼生图协议一起上。网站授权流已经管登录、发 Key、`source=mcp`。再塞一份客户端登记，登录态和静态元数据会焊死。焊死之后，改名字就要发 Worker，人会以为出图坏了。
-
-人以为这个仓会发 token。它不发。人以为生图 MCP 的 Worker 就是注册表。Worker 只声明资源。客户端是谁，以这份 JSON 为准。人以为没有 README 就是半成品。根上就是那份文件，说明书会让人以为这里还有运行时。
+把静态元数据独立出来后，职责彻底清晰：本仓不发 token，Worker 只声明资源，客户端是谁以这份 JSON 为准；根目录不放 README 也是故意的，避免让人误以为这里还有需要部署的运行时。

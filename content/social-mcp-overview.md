@@ -1,29 +1,22 @@
-社媒数据要进 Agent，但不能和出图共用一只手。
+# 项目概览
 
-人说「帮我看这条帖」，走的是另一份 MCP。接反了，社媒会去出图，出图会去发帖。
+`aicodewith-team/aicodewith-social-mcp`（私有仓库，TypeScript，2026 年共 7 次 commit、6 个 PR）是一个无状态 Cloudflare Worker，对外地址为 `https://social-mcp.aicodewith.ai/mcp`。
 
-工具名单看起来还在。干的事已经换了。
+## 为什么单独成仓
 
-仓：`aicodewith-team/aicodewith-social-mcp`（私有）。Cloudflare Worker，无状态。对外 origin `https://social-mcp.aicodewith.ai/mcp`。
+这个仓库负责把社交媒体数据工具接入 Agent，让用户可以直接让 Agent 查看或分析帖子内容。2026 年提交次数不多，是因为它的核心价值在于**与生图 MCP 彻底分家**：
 
-这一年 7 次 commit、6 个 PR。提交少，是因为这份活是「另一只手、另一份域」，不是把生图协议再抄一遍。
+- 生图走的是 BeatAPI 协议，社媒对接的是完全不同的数据上游，两者的失败形态也不同。
+- 将生图与社媒拆成两个仓库、两个自定义域名并独立发版，可以避免发版互相拖累，也能让调用方从 URL 一眼识别服务职责，避免接反。
 
-它干什么。把社交数据工具挂到 Agent 上。用户的 `sk-acw-` bearer 只转给 `https://api.aicodewith.ai`。
+## 鉴权与网关按路径放行
 
-Worker 不存 Key，不打印 Key，不过钱。OAuth 仍在网站完成，和生图共用 `source=mcp` 的 Key，不占五把上限。
+与生图 MCP 相同，用户的 OAuth 授权在产品网站完成，共用 `source=mcp` 专用 Key（不占 5 把上限）。Worker 无状态且不经手资金账本，只将 `sk-acw-` Bearer Token 原样透传给上游网关 `https://api.aicodewith.ai`。
 
-网关按路径放行，不按「这把 Key 叫 MCP」一刀切。Key 能打 MCP，不等于能打每一条 MCP 路径。
+需要注意的是，**网关是按具体路径放行的**，而不是只要 Key 带有 `source=mcp` 就放行所有 MCP 路径。一把在生图路径上可用的 Key，在社媒路径上仍可能因权限或路径策略被拒绝。
 
-为什么不接到生图那个 Worker。两份协议、两份上游、两份失败形态。绑在同一只 Worker 上，发版会互相拖，查错也会拿错口。
+## 错误识别与发版约定
 
-自定义域分开，就是让人看 URL 就知道这只手干什么。生图打 `mcp.aicodewith.ai`。社媒打这个域。不要接到 image worker。
+社媒上游在调用失败时，也可能返回 **HTTP 200 状态码** 并在响应体中附带 `{error}` 字段。因此客户端绝不能仅凭 HTTP 200 就认为调用成功，必须先检查响应体中的 `error` 字段，再决定提示错误或是否重试——此时网关可能已经产生过一次计费记录，也可能根本未进入网关。
 
-失败可以 HTTP 200 带 `{error}`。不要把 error 字段当成功。客户端只看状态码会把失败当成一次「连上了」。
-
-人看见的是空结果。账本可能已经走了一枪，也可能根本没进网关。页面绿了、工具红了，优先看这一条。先读 error，再决定要不要重试。
-
-感性逻辑很硬。Agent 要有手，手不能只有一只。出图是 BeatAPI，帖子是另一套上游。共用一只 Worker，人会以为「MCP 都能干」。实际上协议已经分家。
-
-分仓、分域、分发版，是为了让下一次接错立刻看见，而不是等用户说「怎么发到图上去了」。
-
-合 main 不等于 Worker 已发。没有 cibot 自动推。查错先认域，再认路径，再读 `{error}`。
+此外，合入 `main` 分支不等于 Worker 已上线（无 cibot 自动推送）。排查问题时，应按「核对域名 → 核对路径 → 检查 `{error}`」的顺序定位，不要误翻生图 MCP 的日志。

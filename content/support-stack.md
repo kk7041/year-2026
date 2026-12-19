@@ -1,15 +1,21 @@
-运营后台是按钮，不是数据库客户端。JSON 先 diff 再确认，是因为手改库事后对不上是谁点的。分析走 Umami，是因为短链漏斗不该去扫业务库。
+`acw-support-console` 的技术选型和界面设计，完全服从于「它是带留痕和确认闸门的运营按钮，而不是数据库客户端」这一个前提。
 
-| | |
+| 项目 | 说明 |
 | --- | --- |
-| 仓 | `aicodewith-team/acw-support-console` |
-| 语言 | TypeScript / Next.js |
-| 写生产 | JSON。先 diff，再确认 |
-| 分析 | Umami 短链漏斗 |
-| 模型卡片 | `/api/admin/ai-models`。`catalog_tabs` / `image_studio` / `video_studio` |
+| 仓库 | `aicodewith-team/acw-support-console`（私有） |
+| 技术栈 | TypeScript / Next.js |
+| 写生产机制 | JSON 接口，先查现值生成 diff，人工确认后落库 |
+| 分析与看板 | Umami（专用于短链与活动漏斗） |
+| 模型卡片接口 | `/api/admin/ai-models`，读写 `catalog_tabs` / `image_studio` / `video_studio` 等配置 |
 | 2026 commit | 161 |
 | 2026 PR | 74 |
 
-为什么这些行要在。写生产走 JSON，是因为排障和改账是两套闸门。模型卡片走同一张表，是因为定价、Studio、画廊、MCP 必须一起对。分析单独走 Umami，是因为漏斗不是余额。
+## 为什么这套栈长成这样
 
-发票财务在 `aicodewith_admin`。点查生产在运营 MCP。不要把三件事塞回 dashboard。
+**为什么写生产必须走带 diff 的 JSON 接口，而不是直接连库或写死脚本？** 因为一旦允许人直接连生产库改字段，或者让机器人绕过审批直接改表，事后就再也对不上「到底是谁在什么时候点了同意」。把所有写操作收敛进统一接口并强制走「现值 → diff → 确认」三步，本质上是在技术和流程上为每一次高危改动留下一道不可绕过的门。
+
+**为什么模型卡片要和主目录共用同一张表？** `/api/admin/ai-models` 改完之后，直接影响到前端定价页、Studio 生图生视频面板、模型画廊以及 MCP 的能力列表。四处界面共享同一份真源，才不会出现定价页写了支持生图、Studio 里却找不到模型的分裂情况。
+
+**为什么短链漏斗要单独接 Umami？** 运营看活动转化需要频繁按渠道、短码切分时间窗口，如果直接扫生产业务库，不仅慢，还会把分析流量打到核心账本上。让 Umami 专职跑短链漏斗，业务库只管账本和配置，两边互不干扰。
+
+在整体系统版图里，`acw-support-console` 只负责客服和运营的日常动作；点查排障交给只读运营 MCP，开票与红冲交给隔壁的 `aicodewith_admin`，而面向最终用户的产品界面留在 `claude-code-dashboard-global`。各归各的门，谁也不抢谁的按键。
